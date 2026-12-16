@@ -1,0 +1,182 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import http from 'node:http'
+import os from 'node:os'
+import path from 'node:path'
+import { apply } from '../index.js'
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dictation-api-test-'))
+const previous = process.env.DSH_DICTATION_DATA_DIR
+process.env.DSH_DICTATION_DATA_DIR = dir
+process.env.DSH_DICTATION_TZ = 'Asia/Shanghai'
+
+let handler = null
+const ctx = {
+  effect(fn) { fn() },
+  webServer: { register(route) { handler = route.handler } },
+}
+apply(ctx)
+assert.equal(typeof handler, 'function')
+const server = http.createServer((req, res) => handler(req, res))
+await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+const base = `http://127.0.0.1:${server.address().port}/api/dictation-review`
+
+async function call(pathname, options = {}) {
+  const headers = { ...(options.headers || {}) }
+  let body = options.body
+  if (body !== undefined && typeof body !== 'string') {
+    headers['content-type'] = 'application/json'
+    body = JSON.stringify(body)
+  }
+  const response = await fetch(`${base}${pathname}`, { method: options.method || 'GET', headers, body })
+  let data = null
+  const text = await response.text()
+  try { data = JSON.parse(text) } catch { data = text }
+  return { status: response.status, data }
+}
+
+let passed = 0
+async function run(name, fn) {
+  try { await fn(); passed += 1; console.log(`PASS ${name}`) } catch (error) { console.error(`FAIL ${name}`); throw error }
+}
+
+try {
+  await run('孩子接口：新建、切换、状态返回与数据隔离', async () => {
+    let r = await call('/state')
+    assert.equal(r.status, 200)
+    assert.equal(r.data.activeChildId, 'child-main')
+    assert.equal(r.data.children.length, 2)
+    const mainId = r.data.activeChildId
+    const testId = r.data.children.find((c) => c.isTest).id
+    r = await call('/children', { method: 'POST', body: { name: '二宝' } })
+    assert.equal(r.status, 200)
+    assert.equal(r.data.state.activeChildId, r.data.child.id)
+    const secondId = r.data.child.id
+    assert.equal(r.data.state.activeChildName, '二宝')
+    // 新孩子的词库为空。
+    assert.equal(r.data.state.subjects.en.items.length, 0)
+    r = await call('/entries', {
+      method: 'POST', body: { subject: 'en', entries: ['apple'] }, headers: { 'x-dictation-child': secondId },
+    })
+    assert.equal(r.status, 200)
+    assert.equal(r.data.state.activeChildId, secondId)
+    assert.equal(r.data.state.subjects.en.items.length, 1)
+    // 旧标签页还带着前一个孩子的编号：拒绝写入，不污染任何孩子。
+    r = await call('/entries', {
+      method: 'POST', body: { subject: 'en', entries: ['should-not-save'] }, headers: { 'x-dictation-child': mainId },
+    })
+    assert.equal(r.status, 409)
+    assert.match(r.data.error, /已经切换/)
+    r = await call('/state')
+    assert.equal(r.data.subjects.en.items[0].text, 'apple')
+    r = await call('/children/select', { method: 'POST', body: { id: testId } })
+    assert.equal(r.status, 200)
+    assert.equal(r.data.state.activeChildId, testId)
+    assert.equal(r.data.state.subjects.en.items.length, 0)
+    r = await call('/children/select', { method: 'POST', body: { id: mainId } })
+    assert.equal(r.status, 200)
+    assert.equal(r.data.state.subjects.en.items.length, 0)
+  })
+
+  await run('孩子接口：重命名、测试孩子重置、非法参数与删除保护', async () => {
+    const state = (await call('/state')).data
+    const second = state.children.find((c) => c.name === '二宝')
+    const test = state.children.find((c) => c.isTest)
+    let r = await call(`/children/${second.id}`, { method: 'PATCH', body: { name: '妹妹' } })
+    assert.equal(r.status, 200)
+    assert.equal(r.data.state.children.find((c) => c.id === second.id).name, '妹妹')
+    r = await call(`/children/${second.id}`, { method: 'PATCH', body: { name: state.activeChildName } })
+    assert.equal(r.status, 409)
+    r = await call(`/children/${test.id}/reset`, { method: 'POST', body: {} })
+    assert.equal(r.status, 200)
+    assert.equal(r.data.state.subjects.en.items.length, 0)
+    r = await call('/children/select', { method: 'POST', body: { id: 'child-main' } })
+    assert.equal(r.status, 200)
+    r = await call(`/children/${r.data.state.activeChildId}/reset`, { method: 'POST', body: {} })
+    assert.equal(r.status, 400)
+    r = await call(`/children/${test.id}`, { method: 'DELETE' })
+    assert.equal(r.status, 400)
+    assert.match(r.data.error, /测试孩子/)
+    r = await call('/children/select', { method: 'POST', body: { id: 'no-such-child' } })
+    assert.equal(r.status, 404)
+    r = await call('/children', { method: 'GET' })
+    assert.equal(r.status, 405)
+  })
+
+  await run('孩子接口：设置、上传、备份与恢复只作用于当前孩子', async () => {
+    const state = (await call('/state')).data
+    const mainId = state.activeChildId
+    const second = state.children.find((c) => c.name === '妹妹')
+    const h = { 'x-dictation-child': second.id }
+    let r = await call('/children/select', { method: 'POST', body: { id: second.id } })
+    assert.equal(r.status, 200)
+    // 设置随当前孩子保存；旧标签页带着上一个孩子的编号不能修改。
+    r = await call('/settings', { method: 'PATCH', headers: h, body: { dailyCap: { en: 7, zh: 9 } } })
+    assert.equal(r.status, 200)
+    assert.equal(r.data.state.settings.dailyCap.en, 7)
+    r = await call('/settings', {
+      method: 'PATCH', headers: { 'x-dictation-child': mainId }, body: { dailyCap: { en: 1, zh: 1 } },
+    })
+    assert.equal(r.status, 409)
+    assert.equal((await call('/state')).data.settings.dailyCap.en, 7)
+    // 录入、上传和读取照片都在当前孩子内完成。
+    r = await call('/entries', { method: 'POST', headers: h, body: { subject: 'zh', entries: ['春天'] } })
+    assert.equal(r.status, 200)
+    r = await call('/uploads', {
+      method: 'POST', headers: h, body: {
+        subject: 'zh', filename: '照片.png', mime: 'image/png', dataBase64: Buffer.from('fake-png').toString('base64'),
+      },
+    })
+    assert.equal(r.status, 200)
+    const uploadId = r.data.upload.id
+    assert.equal(r.data.state.uploads.length, 1)
+    r = await call(`/uploads/${uploadId}/file`, { headers: { 'x-dictation-child': mainId } })
+    assert.equal(r.status, 409)
+    r = await call(`/uploads/${uploadId}/file`, { headers: h })
+    assert.equal(r.status, 200)
+    // 备份只导出当前孩子的词条与照片；旧编号不能导出或恢复。
+    r = await call('/backup', { headers: { 'x-dictation-child': mainId } })
+    assert.equal(r.status, 409)
+    r = await call('/backup', { headers: h })
+    assert.equal(r.status, 200)
+    const backup = r.data
+    assert.deepEqual(backup.subjects.zh.items.map((item) => item.text), ['春天'])
+    assert.equal(backup.uploads.length, 1)
+    assert.equal(backup.uploads[0].filename, '照片.png')
+    r = await call('/entries', { method: 'POST', headers: h, body: { subject: 'zh', entries: ['后来加的'] } })
+    assert.equal(r.status, 200)
+    r = await call('/backup/restore', {
+      method: 'POST', headers: { 'x-dictation-child': mainId }, body: backup,
+    })
+    assert.equal(r.status, 409)
+    r = await call('/backup/restore', { method: 'POST', headers: h, body: backup })
+    assert.equal(r.status, 200)
+    r = await call('/state')
+    assert.deepEqual(r.data.subjects.zh.items.map((item) => item.text), ['春天'])
+    assert.equal(r.data.uploads.length, 1)
+    // 切回第一个孩子：设置、词库、照片都保持原样。
+    r = await call('/children/select', { method: 'POST', body: { id: mainId } })
+    assert.equal(r.status, 200)
+    r = await call('/state')
+    assert.equal(r.data.settings.dailyCap.en, 20)
+    assert.deepEqual(r.data.subjects.zh.items, [])
+    assert.deepEqual(r.data.uploads, [])
+    r = await call('/backup')
+    assert.equal(r.data.subjects.zh.items.length, 0)
+    assert.equal(r.data.uploads.length, 0)
+    r = await call(`/uploads/${uploadId}`, { method: 'DELETE', headers: { 'x-dictation-child': mainId } })
+    // 其他孩子的编号不会误删当前孩子的照片；找不到这张照片而已。
+    assert.equal(r.status, 404)
+    r = await call('/children/select', { method: 'POST', body: { id: second.id } })
+    assert.equal(r.status, 200)
+    r = await call(`/uploads/${uploadId}`, { method: 'DELETE', headers: h })
+    assert.equal(r.status, 200)
+    assert.equal((await call('/state')).data.uploads.length, 0)
+  })
+} finally {
+  await new Promise((resolve) => server.close(resolve))
+  if (previous === undefined) delete process.env.DSH_DICTATION_DATA_DIR
+  else process.env.DSH_DICTATION_DATA_DIR = previous
+}
+
+console.log(`api tests done (${passed} passed)`)

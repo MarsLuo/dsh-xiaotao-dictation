@@ -3861,6 +3861,630 @@ window.__ModuleLoader__.load({
   }
 }
 
+/* ---------- Children switcher ---------- */
+
+.dr-children-bar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 14px;
+  padding: 11px 14px 11px 16px;
+  border: 1px solid var(--dr-line);
+  border-radius: 20px;
+  background: linear-gradient(105deg, var(--dr-surface) 0%, var(--dr-surface-2) 100%);
+  box-shadow: 0 12px 28px -25px rgba(62, 44, 20, 0.38), 0 1px 2px rgba(62, 44, 20, 0.03);
+}
+
+.dr-children-bar::before {
+  content: "";
+  position: absolute;
+  top: 15px;
+  bottom: 15px;
+  left: -1px;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(180deg, var(--dr-brand-bright), var(--dr-amber));
+  opacity: 0.78;
+}
+
+.dr-children-bar-intro {
+  flex: 0 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.dr-children-bar-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--dr-brand-soft);
+  color: var(--dr-brand);
+}
+
+.dr-children-bar-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.dr-children-bar-copy strong {
+  color: var(--dr-ink);
+  font-family: var(--dr-serif);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+}
+
+.dr-children-bar-copy span {
+  margin-top: 2px;
+  color: var(--dr-ink-3);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.dr-children-chips {
+  flex: 1 1 270px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  transition: opacity 0.16s ease;
+}
+
+.dr-children-bar[aria-busy="true"] .dr-children-chips {
+  opacity: 0.62;
+}
+
+.dr-child-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  max-width: 100%;
+  padding: 4px 10px 4px 5px;
+  border: 1px solid var(--dr-line);
+  border-radius: 999px;
+  background: var(--dr-surface);
+  color: var(--dr-ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+}
+
+.dr-child-chip:hover:not(:disabled) {
+  border-color: var(--dr-line-2);
+  background: var(--dr-surface-2);
+  color: var(--dr-ink);
+  transform: translateY(-1px);
+}
+
+.dr-child-chip:disabled {
+  cursor: default;
+}
+
+.dr-child-chip.is-active {
+  border-color: transparent;
+  background: linear-gradient(135deg, #2f4d55, #3e6862);
+  color: #fffaf0;
+  box-shadow: 0 10px 20px -12px rgba(31, 65, 68, 0.66);
+}
+
+.dr-child-chip-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--dr-brand-soft);
+  color: var(--dr-brand);
+  font-family: var(--dr-serif);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.dr-child-chip.is-test .dr-child-chip-avatar {
+  background: var(--dr-violet-soft);
+  color: var(--dr-violet);
+}
+
+.dr-child-chip.is-active .dr-child-chip-avatar {
+  background: rgba(255, 248, 233, 0.18);
+  color: #fff7e8;
+}
+
+.dr-child-chip-name {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dr-child-chip-test {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--dr-violet-soft);
+  color: var(--dr-violet);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: 0.04em;
+}
+
+.dr-child-chip.is-active .dr-child-chip-test {
+  background: rgba(255, 247, 232, 0.13);
+  color: #fff7e8;
+}
+
+.dr-child-chip-count {
+  flex: none;
+  color: var(--dr-ink-3);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.dr-child-chip.is-active .dr-child-chip-count {
+  color: rgba(255, 247, 232, 0.72);
+}
+
+.dr-children-manage {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  margin-left: auto;
+  padding: 6px 11px;
+  border: 1px solid var(--dr-line);
+  border-radius: 11px;
+  background: transparent;
+  color: var(--dr-ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.dr-children-manage:hover:not(:disabled) {
+  border-color: var(--dr-line-2);
+  background: var(--dr-surface);
+  color: var(--dr-ink);
+}
+
+.dr-children-manage:disabled {
+  opacity: 0.56;
+  cursor: not-allowed;
+}
+
+.dr-children-bar + .dr-layout {
+  margin-top: 18px;
+}
+
+/* ---------- Children dialog ---------- */
+
+.dr-children-modal {
+  width: min(700px, 100%);
+}
+
+.dr-modal-head-icon.is-children {
+  background: var(--dr-green-soft);
+  color: var(--dr-green);
+}
+
+.dr-children-body {
+  gap: 14px;
+}
+
+.dr-children-test-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 12px 14px;
+  border: 1px solid var(--dr-line);
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--dr-violet-soft), var(--dr-surface) 86%);
+}
+
+.dr-children-test-note-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--dr-surface);
+  color: var(--dr-violet);
+  box-shadow: inset 0 0 0 1px var(--dr-line);
+}
+
+.dr-children-test-note strong {
+  display: block;
+  color: var(--dr-ink);
+  font-family: var(--dr-serif);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+}
+
+.dr-children-test-note p {
+  margin: 3px 0 0;
+  color: var(--dr-ink-2);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.dr-children-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dr-child-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--dr-line);
+  border-radius: 16px;
+  background: var(--dr-surface);
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dr-child-row.is-active {
+  border-color: var(--dr-line-2);
+  background: var(--dr-surface-2);
+  box-shadow: inset 3px 0 0 var(--dr-brand-bright);
+}
+
+.dr-child-row.is-test.is-active {
+  box-shadow: inset 3px 0 0 var(--dr-violet);
+}
+
+.dr-child-row.is-editing {
+  border-color: var(--dr-line-2);
+  background: var(--dr-surface-2);
+}
+
+.dr-child-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  background: var(--dr-brand-soft);
+  color: var(--dr-brand);
+  font-family: var(--dr-serif);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.dr-child-avatar.is-test {
+  background: var(--dr-violet-soft);
+  color: var(--dr-violet);
+}
+
+.dr-child-row.is-active .dr-child-avatar {
+  background: linear-gradient(145deg, #34595f, #3e6a63);
+  color: #fffaf0;
+}
+
+.dr-child-row.is-test.is-active .dr-child-avatar {
+  background: linear-gradient(145deg, #5c4d84, #7563a1);
+  color: #fffaf0;
+}
+
+.dr-child-row-copy {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.dr-child-row-name-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 7px;
+}
+
+.dr-child-row-name {
+  color: var(--dr-ink);
+  font-family: var(--dr-serif);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.015em;
+  overflow-wrap: anywhere;
+}
+
+.dr-child-row-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 9.8px;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: 0.025em;
+  white-space: nowrap;
+}
+
+.dr-child-row-badge.is-current {
+  background: var(--dr-green-soft);
+  color: var(--dr-green);
+}
+
+.dr-child-row-badge.is-test {
+  background: var(--dr-violet-soft);
+  color: var(--dr-violet);
+}
+
+.dr-child-row-badge.is-base {
+  background: var(--dr-gray-soft);
+  color: var(--dr-ink-2);
+}
+
+.dr-child-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 9px;
+  margin-top: 2px;
+  color: var(--dr-ink-3);
+  font-size: 11.2px;
+  line-height: 1.55;
+}
+
+.dr-child-row-hint {
+  color: var(--dr-violet);
+  opacity: 0.9;
+}
+
+.dr-child-row-actions {
+  flex: 0 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.dr-child-row-actions .dr-button-sm {
+  padding-right: 8px;
+  padding-left: 8px;
+}
+
+.dr-child-reset {
+  color: var(--dr-violet);
+}
+
+.dr-child-reset:hover:not(:disabled) {
+  background: var(--dr-violet-soft);
+  color: var(--dr-violet);
+}
+
+.dr-child-delete {
+  color: var(--dr-danger);
+}
+
+.dr-child-delete:hover:not(:disabled) {
+  background: var(--dr-danger-soft);
+  color: var(--dr-danger);
+}
+
+.dr-child-rename {
+  flex: 1 1 280px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.dr-child-rename-main {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.dr-child-rename-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.dr-child-input {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 8px 11px;
+  border: 1px solid var(--dr-line-2);
+  border-radius: 11px;
+  outline: none;
+  background: var(--dr-surface);
+  color: var(--dr-ink);
+  font-size: 13px;
+  line-height: 1.4;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dr-child-input::placeholder {
+  color: var(--dr-ink-3);
+  opacity: 0.8;
+}
+
+.dr-child-input:focus {
+  border-color: var(--dr-brand-bright);
+  box-shadow: 0 0 0 3px var(--dr-brand-soft);
+}
+
+.dr-child-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.dr-child-create {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 13px 14px 12px;
+  border: 1px dashed var(--dr-line-2);
+  border-radius: 18px;
+  background: var(--dr-surface-2);
+}
+
+.dr-child-create .dr-field-label {
+  color: var(--dr-ink);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.dr-child-create-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.dr-child-create-input {
+  flex: 1 1 180px;
+  width: auto;
+}
+
+.dr-child-create-btn {
+  flex: none;
+  min-height: 38px;
+}
+
+.dr-child-create-hint {
+  display: block;
+  margin: 0;
+  color: var(--dr-ink-3);
+  line-height: 1.6;
+}
+
+.dr-children-foot {
+  background: var(--dr-surface-2);
+}
+
+@media (max-width: 900px) {
+  .dr-children-bar {
+    gap: 10px 12px;
+  }
+
+  .dr-children-bar-intro {
+    flex: 1 1 100%;
+  }
+
+  .dr-children-manage {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .dr-children-modal {
+    width: 100%;
+    max-height: calc(100vh - 12px);
+    max-height: calc(100dvh - 12px);
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    border-radius: 22px 22px 0 0;
+  }
+}
+
+@media (max-width: 620px) {
+  .dr-child-row-actions {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+    margin-left: 0;
+    padding-left: 50px;
+  }
+}
+
+@media (max-width: 460px) {
+  .dr-children-bar {
+    margin-top: 12px;
+    padding: 10px 10px 10px 12px;
+    border-radius: 16px;
+  }
+
+  .dr-children-bar-copy span {
+    white-space: normal;
+  }
+
+  .dr-child-chip {
+    min-height: 34px;
+    padding-right: 8px;
+    font-size: 12px;
+  }
+
+  .dr-child-chip-name {
+    max-width: 108px;
+  }
+
+  .dr-children-manage {
+    flex: 1 1 100%;
+  }
+
+  .dr-child-row {
+    align-items: flex-start;
+    padding: 10px;
+    border-radius: 15px;
+  }
+
+  .dr-child-row-actions {
+    padding-left: 0;
+  }
+
+  .dr-child-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    font-size: 16px;
+  }
+
+  .dr-child-row-copy {
+    flex-basis: 140px;
+  }
+
+  .dr-child-create-row {
+    align-items: stretch;
+  }
+
+  .dr-child-create-btn {
+    flex: 1 1 auto;
+  }
+
+  .dr-children-foot .dr-foot-note {
+    flex-basis: 100%;
+  }
+}
+
 `
 
     const ZH = {
@@ -4072,14 +4696,14 @@ window.__ModuleLoader__.load({
       'settings.savedToast': '设置已保存。',
       'settings.validation': '请填写范围内的整数：每天上限 1–200，最近 1–30 天，高频 2–20 次。',
       'settings.backupTitle': '备份与恢复',
-      'settings.backupHint': '备份包含词库、听写记录和录入的原图，请妥善保管。',
+      'settings.backupHint': '备份只包含当前孩子“{name}”的词库、听写记录和原图，请妥善保管。',
       'settings.export': '导出备份',
       'settings.exporting': '正在准备备份…',
       'settings.import': '从备份恢复',
       'settings.importing': '正在恢复…',
       'settings.exportedToast': '备份已导出。',
       'settings.restoredToast': '已从备份恢复：{items} 个词，{events} 条学习记录。',
-      'settings.restoreConfirm': '从备份恢复会替换当前的词库、听写记录和照片。确定继续吗？',
+      'settings.restoreConfirm': '从备份恢复会替换当前孩子“{name}”的词库、听写记录和照片，不会影响其他孩子。确定继续吗？',
       'settings.restoreInvalid': '这个文件不是有效的听写记忆本备份。',
       'settings.dataTitle': '本地数据位置',
       'settings.dataHint': '数据不会上传到云端。删除插件或清理这个目录前，请先导出备份。',
@@ -4089,6 +4713,50 @@ window.__ModuleLoader__.load({
       'hero.todayPending': '今日待听写 {n}',
       'hero.totalWords': '生词本 {n}',
       'footer.local': '数据只保存在这台电脑 · 需要时可在「设置与备份」中导出备份',
+      'children.barAria': '当前孩子与切换',
+      'children.barTitle': '正在为谁记录',
+      'children.barHint': '每个孩子拥有独立的生词本和听写记录',
+      'children.switchAria': '切换孩子',
+      'children.chipAria': '{name}，{n} 个词条',
+      'children.chipHint': '点击切换到 {name}',
+      'children.testChipHint': '测试孩子：用于插件验证，可随时重置',
+      'children.testBadge': '测试',
+      'children.countShort': '{n} 词',
+      'children.manage': '管理孩子',
+      'children.title': '孩子与测试区',
+      'children.subtitle': '每个孩子都有自己的日历、错词和听写进度。',
+      'children.listAria': '孩子列表',
+      'children.testTitle': '给插件留一个验证位置',
+      'children.testHint': '以后修改或升级插件后，可以切换到“测试孩子”试用新功能。测试区的词条与真实孩子互不影响，需要时可随时重置。',
+      'children.editing': '正在重命名',
+      'children.renameLabel': '新名字',
+      'children.renamePlaceholder': '输入新的称呼',
+      'children.saveRename': '保存',
+      'children.cancelRename': '取消',
+      'children.rename': '重命名',
+      'children.resetTest': '重置测试区',
+      'children.delete': '删除',
+      'children.deleteAria': '删除 {name}',
+      'children.entryCount': '{n} 个词条',
+      'children.baseBadge': '初始数据',
+      'children.sampleBadge': '新孩子',
+      'children.newLabel': '新增一个孩子',
+      'children.namePlaceholder': '例如：小桃子、弟弟',
+      'children.add': '添加并切换',
+      'children.newHint': '最多 12 个孩子。新孩子只有一个空词库，不会复制其他孩子的数据；创建后会立即切换过去。',
+      'children.nameRequired': '请先输入孩子的名字。',
+      'children.nameTooLong': '名字最多 20 个字。',
+      'children.duplicateName': '已经有一个同名的孩子了，请换一个名字。',
+      'children.createdToast': '已创建并切换到“{name}”。',
+      'children.renamedToast': '已改名为“{name}”。',
+      'children.deletedToast': '已删除孩子。',
+      'children.resetToast': '测试区已清空，可以开始新的验证啦。',
+      'children.deleteConfirm': '确定删除“{name}”吗？\n\n这个孩子的所有错词、听写记录和照片都会从本机永久删除，且无法恢复。',
+      'children.resetConfirm': '确定重置“测试孩子”吗？\n\n测试区的所有词条、听写记录和照片都会清空，真实孩子的数据不受影响。',
+      'children.localNote': '数据仅保存在本机，每个孩子分开存放',
+      'children.currentBadge': '当前',
+      'children.testNameLocked': '测试孩子的名字固定，确保以后能找到它。',
+      'children.loading': '正在处理…',
     }
 
     const EN = {
@@ -4300,14 +4968,14 @@ window.__ModuleLoader__.load({
       'settings.savedToast': 'Settings saved.',
       'settings.validation': 'Enter whole numbers in range: daily limits 1–200, recent window 1–30 days, and 2–20 mistakes for Frequent.',
       'settings.backupTitle': 'Backup & restore',
-      'settings.backupHint': 'A backup contains your words, dictation history, and original photos. Keep it somewhere safe.',
+      'settings.backupHint': 'A backup contains only the current child’s ({name}) words, dictation history, and original photos. Keep it somewhere safe.',
       'settings.export': 'Export backup',
       'settings.exporting': 'Preparing backup…',
       'settings.import': 'Restore from backup',
       'settings.importing': 'Restoring…',
       'settings.exportedToast': 'Backup exported.',
       'settings.restoredToast': 'Restored {items} words and {events} learning records.',
-      'settings.restoreConfirm': 'Restoring will replace your current words, dictation history, and photos. Continue?',
+      'settings.restoreConfirm': 'Restoring will replace the current child’s ({name}) words, dictation history, and photos. Other children are not affected. Continue?',
       'settings.restoreInvalid': 'This file isn’t a valid Dictation Notebook backup.',
       'settings.dataTitle': 'Local data location',
       'settings.dataHint': 'Nothing is uploaded to the cloud. Export a backup before removing the plugin or clearing this folder.',
@@ -4317,6 +4985,50 @@ window.__ModuleLoader__.load({
       'hero.todayPending': 'Due today {n}',
       'hero.totalWords': 'Notebook {n}',
       'footer.local': 'Your data stays on this computer · Export a backup from Settings & backup when needed',
+      'children.barAria': 'Current child and switcher',
+      'children.barTitle': 'Who are you recording for?',
+      'children.barHint': 'Each child has their own wordbook and dictation history',
+      'children.switchAria': 'Switch child',
+      'children.chipAria': '{name}, {n} entries',
+      'children.chipHint': 'Switch to {name}',
+      'children.testChipHint': 'Test child for plugin checks; can be reset at any time',
+      'children.testBadge': 'Test',
+      'children.countShort': '{n} words',
+      'children.manage': 'Manage children',
+      'children.title': 'Children & test space',
+      'children.subtitle': 'Each child has their own calendar, mistakes, and review progress.',
+      'children.listAria': 'Children',
+      'children.testTitle': 'A practice space for future plugin checks',
+      'children.testHint': 'After changing or upgrading the plugin, switch to “测试孩子” to try the new version. Its words and history stay separate from real children, and it can be reset whenever you like.',
+      'children.editing': 'Renaming',
+      'children.renameLabel': 'New name',
+      'children.renamePlaceholder': 'Enter a new name',
+      'children.saveRename': 'Save',
+      'children.cancelRename': 'Cancel',
+      'children.rename': 'Rename',
+      'children.resetTest': 'Reset test space',
+      'children.delete': 'Delete',
+      'children.deleteAria': 'Delete {name}',
+      'children.entryCount': '{n} entries',
+      'children.baseBadge': 'Starting data',
+      'children.sampleBadge': 'New child',
+      'children.newLabel': 'Add a child',
+      'children.namePlaceholder': 'e.g. Mia or Leo',
+      'children.add': 'Add & switch',
+      'children.newHint': 'Up to 12 children. A new child starts with an empty wordbook — other children’s data is never copied. You will switch to the new child right away.',
+      'children.nameRequired': 'Enter a name first.',
+      'children.nameTooLong': 'Names can be up to 20 characters.',
+      'children.duplicateName': 'A child with that name already exists. Try another name.',
+      'children.createdToast': 'Created and switched to “{name}”.',
+      'children.renamedToast': 'Renamed to “{name}”.',
+      'children.deletedToast': 'Child deleted.',
+      'children.resetToast': 'The test space is empty again.',
+      'children.deleteConfirm': 'Delete “{name}”?\n\nAll of this child’s words, dictation history, and photos will be permanently removed from this computer. This cannot be undone.',
+      'children.resetConfirm': 'Reset the test child?\n\nAll test words, dictation history, and photos will be cleared. Real children’s data is not affected.',
+      'children.localNote': 'Data stays on this computer, separated by child',
+      'children.currentBadge': 'Active',
+      'children.testNameLocked': 'The test child’s name is fixed so you can always find it later.',
+      'children.loading': 'Working…',
     }
 
     // ---------- Small pure helpers ----------
@@ -4405,6 +5117,7 @@ window.__ModuleLoader__.load({
         cache: 'no-store',
         headers: Object.assign({}, opts.headers || {}),
       }
+      if (opts.childId) init.headers['x-dictation-child'] = opts.childId
       if (opts.body !== undefined) {
         init.body = opts.body
         if (!init.headers['content-type']) init.headers['content-type'] = 'application/json'
@@ -4527,6 +5240,15 @@ window.__ModuleLoader__.load({
         ['path', { d: 'M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6' }],
       ],
       arrowUpRight: [['path', { d: 'M7 17 17 7M7 7h10v10' }]],
+      users: [
+        ['path', { d: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2' }],
+        ['circle', { cx: 9, cy: 7, r: 4 }],
+        ['path', { d: 'M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8' }],
+      ],
+      flask: [
+        ['path', { d: 'M10 3v6l-5 8.5A2 2 0 0 0 6.7 21h10.6a2 2 0 0 0 1.7-3.5L14 9V3' }],
+        ['path', { d: 'M8.5 3h7M7.5 15h9' }],
+      ],
     }
 
     function Icon(props) {
@@ -5209,6 +5931,7 @@ window.__ModuleLoader__.load({
 
     function EntryDialog(props) {
       const { onClose, onSaved, t, state } = props
+      const childId = state && state.activeChildId
       const [subject, setSubject] = useState('zh')
       const [mode, setMode] = useState('manual')
       const [manualText, setManualText] = useState('')
@@ -5243,7 +5966,10 @@ window.__ModuleLoader__.load({
         const current = uploadRef.current
         if (current && !savedRef.current) {
           uploadRef.current = null
-          fetch(`${API}/uploads/${encodeURIComponent(current.id)}`, { method: 'DELETE', credentials: 'same-origin', keepalive: true }).catch(() => {})
+          fetch(`${API}/uploads/${encodeURIComponent(current.id)}`, {
+            method: 'DELETE', credentials: 'same-origin', keepalive: true,
+            headers: childId ? { 'x-dictation-child': childId } : {},
+          }).catch(() => {})
         }
       }, [])
 
@@ -5254,7 +5980,10 @@ window.__ModuleLoader__.load({
         const current = uploadRef.current
         uploadRef.current = null
         if (current && !savedRef.current) {
-          fetch(`${API}/uploads/${encodeURIComponent(current.id)}`, { method: 'DELETE', credentials: 'same-origin' }).catch(() => {})
+          fetch(`${API}/uploads/${encodeURIComponent(current.id)}`, {
+            method: 'DELETE', credentials: 'same-origin',
+            headers: childId ? { 'x-dictation-child': childId } : {},
+          }).catch(() => {})
         }
       }
       function handleClose() {
@@ -5326,7 +6055,7 @@ window.__ModuleLoader__.load({
         setBusy('recognizing')
         setOcrAttempted(true)
         try {
-          const data = await apiFetch(`/uploads/${encodeURIComponent(meta.id)}/ocr`, { method: 'POST', body: '{}' })
+          const data = await apiFetch(`/uploads/${encodeURIComponent(meta.id)}/ocr`, { method: 'POST', body: '{}', childId })
           setEngine(data.engine || 'none')
           setWarnings(Array.isArray(data.warnings) ? data.warnings : [])
           const candidates = Array.isArray(data.candidates) ? data.candidates : []
@@ -5356,6 +6085,7 @@ window.__ModuleLoader__.load({
           const data = await apiFetch('/uploads', {
             method: 'POST',
             body: JSON.stringify({ subject, filename: file.name, mime, dataBase64: base64 }),
+            childId,
           })
           const meta = data.upload
           if (!meta || !meta.id) throw new Error(t('entry.uploadFailed'))
@@ -5402,7 +6132,7 @@ window.__ModuleLoader__.load({
         setError('')
         setBusy('saving')
         try {
-          const data = await apiFetch('/entries', { method: 'POST', body: JSON.stringify(payload) })
+          const data = await apiFetch('/entries', { method: 'POST', body: JSON.stringify(payload), childId })
           const result = data.result || {}
           const recorded = (result.added ? result.added.length : 0) + (result.merged ? result.merged.length : 0)
           const duplicates = result.duplicates ? result.duplicates.length : 0
@@ -5583,6 +6313,7 @@ window.__ModuleLoader__.load({
     function SettingsDialog(props) {
       const { state, onClose, onSaved, onRestored, t } = props
       const settings = state.settings
+      const childId = state.activeChildId
       const [capEn, setCapEn] = useState(String(settings.dailyCap.en))
       const [capZh, setCapZh] = useState(String(settings.dailyCap.zh))
       const [recentDays, setRecentDays] = useState(String(settings.recentDays))
@@ -5617,6 +6348,7 @@ window.__ModuleLoader__.load({
               dailyCap: { en: Number(capEn), zh: Number(capZh) },
               recentDays: Number(recentDays), highFrequencyThreshold: Number(threshold), ocrMode,
             }),
+            childId,
           })
           onSaved(data.state)
         } catch (err) {
@@ -5630,7 +6362,10 @@ window.__ModuleLoader__.load({
         setError('')
         setBusy('exporting')
         try {
-          const response = await fetch(`${API}/backup`, { method: 'GET', credentials: 'same-origin', cache: 'no-store' })
+          const response = await fetch(`${API}/backup`, {
+            method: 'GET', credentials: 'same-origin', cache: 'no-store',
+            headers: childId ? { 'x-dictation-child': childId } : {},
+          })
           if (!response.ok) {
             let message = `HTTP ${response.status}`
             try { const data = await response.json(); if (data && data.error) message = data.error } catch { /* ignore */ }
@@ -5663,10 +6398,10 @@ window.__ModuleLoader__.load({
           setError(errorText(err, t))
           return
         }
-        if (!window.confirm(t('settings.restoreConfirm'))) return
+        if (!window.confirm(t('settings.restoreConfirm', { name: state.activeChildName }))) return
         setBusy('importing')
         try {
-          const data = await apiFetch('/backup/restore', { method: 'POST', body: JSON.stringify(backup) })
+          const data = await apiFetch('/backup/restore', { method: 'POST', body: JSON.stringify(backup), childId })
           onRestored(data.state, data.summary || {})
         } catch (err) {
           setBusy(null)
@@ -5757,7 +6492,7 @@ window.__ModuleLoader__.load({
           h('section', { className: 'dr-settings-section' },
             h('div', { className: 'dr-settings-section-head' },
               h('span', { className: 'dr-settings-icon is-green' }, h(Icon, { name: 'database', size: 17 })),
-              h('div', null, h('h3', null, t('settings.backupTitle')), h('p', null, t('settings.backupHint')))
+              h('div', null, h('h3', null, t('settings.backupTitle')), h('p', null, t('settings.backupHint', { name: state.activeChildName })))
             ),
             h('input', {
               ref: backupInputRef, type: 'file', accept: '.json,application/json', className: 'dr-visually-hidden', tabIndex: -1,
@@ -5823,6 +6558,275 @@ window.__ModuleLoader__.load({
       )
     }
 
+    // ---------- Children & test space ----------
+
+    function ChildrenBar(props) {
+      const { children, activeChildId, onSwitch, onManage, disabled, switching, t } = props
+      if (!Array.isArray(children) || !children.length) return null
+      return h('section', { className: 'dr-children-bar', 'aria-label': t('children.barAria'), 'aria-busy': switching ? 'true' : undefined },
+        h('div', { className: 'dr-children-bar-intro' },
+          h('span', { className: 'dr-children-bar-icon' }, h(Icon, { name: 'users', size: 19 })),
+          h('div', { className: 'dr-children-bar-copy' },
+            h('strong', null, t('children.barTitle')),
+            h('span', null, t('children.barHint'))
+          )
+        ),
+        h('div', { className: 'dr-children-chips', role: 'group', 'aria-label': t('children.switchAria') },
+          children.map((child) => {
+            const active = child.id === activeChildId
+            const title = child.isTest
+              ? (active ? t('children.testChipHint') : `${t('children.chipHint', { name: child.name })} · ${t('children.testChipHint')}`)
+              : (active ? child.name : t('children.chipHint', { name: child.name }))
+            return h('button', {
+              key: child.id, type: 'button',
+              className: `dr-child-chip${active ? ' is-active' : ''}${child.isTest ? ' is-test' : ''}`,
+              'aria-pressed': active, 'aria-label': t('children.chipAria', { name: child.name, n: child.entryCount || 0 }),
+              title, onClick: () => onSwitch(child), disabled: disabled || active,
+            },
+              h('span', { className: 'dr-child-chip-avatar', 'aria-hidden': 'true' },
+                child.isTest ? h(Icon, { name: 'flask', size: 14 }) : (Array.from(String(child.name || ''))[0] || '?')
+              ),
+              h('span', { className: 'dr-child-chip-name' }, child.name),
+              child.isTest ? h('span', { className: 'dr-child-chip-test' }, t('children.testBadge')) : null,
+              h('span', { className: 'dr-child-chip-count' }, t('children.countShort', { n: child.entryCount || 0 }))
+            )
+          })
+        ),
+        h('button', { type: 'button', className: 'dr-children-manage', onClick: onManage, disabled },
+          switching ? h(Spinner, { small: true }) : h(Icon, { name: 'users', size: 15 }),
+          h('span', null, t('children.manage'))
+        )
+      )
+    }
+
+    function ChildrenDialog(props) {
+      const { state, t, onClose, onUpdated } = props
+      const children = Array.isArray(state.children) ? state.children : []
+      const [busy, setBusy] = useState(null)
+      const [error, setError] = useState('')
+      const [newName, setNewName] = useState('')
+      const [editingId, setEditingId] = useState(null)
+      const [editName, setEditName] = useState('')
+      const busyRef = useRef(busy)
+      busyRef.current = busy
+
+      function handleClose() { if (!busyRef.current) onClose() }
+      function cleanName(raw) {
+        return String(raw || '').normalize('NFC').replace(/\s+/g, ' ').trim()
+      }
+      function validateName(raw, exceptId) {
+        const name = cleanName(raw)
+        if (!name) { setError(t('children.nameRequired')); return null }
+        if (Array.from(name).length > 20) { setError(t('children.nameTooLong')); return null }
+        const lower = name.toLocaleLowerCase()
+        if (children.some((child) => child.id !== exceptId && cleanName(child.name).toLocaleLowerCase() === lower)) {
+          setError(t('children.duplicateName'))
+          return null
+        }
+        return name
+      }
+
+      async function createChild(event) {
+        if (event && event.preventDefault) event.preventDefault()
+        if (busyRef.current) return
+        setError('')
+        const name = validateName(newName, null)
+        if (!name) return
+        setBusy('creating')
+        try {
+          const data = await apiFetch('/children', { method: 'POST', body: JSON.stringify({ name }) })
+          setBusy(null)
+          setNewName('')
+          onUpdated(data.state, t('children.createdToast', { name: (data.child && data.child.name) || name }))
+        } catch (err) {
+          setBusy(null)
+          setError(errorText(err, t))
+        }
+      }
+
+      function startRename(child) {
+        if (busyRef.current || child.isTest) return
+        setError('')
+        setEditingId(child.id)
+        setEditName(child.name)
+      }
+      function cancelRename() {
+        if (busyRef.current) return
+        setEditingId(null)
+        setEditName('')
+        setError('')
+      }
+      async function saveRename(event, child) {
+        if (event && event.preventDefault) event.preventDefault()
+        if (busyRef.current) return
+        setError('')
+        const name = validateName(editName, child.id)
+        if (!name) return
+        const token = `rename:${child.id}`
+        setBusy(token)
+        try {
+          const data = await apiFetch(`/children/${encodeURIComponent(child.id)}`, { method: 'PATCH', body: JSON.stringify({ name }) })
+          setBusy(null)
+          setEditingId(null)
+          setEditName('')
+          onUpdated(data.state, t('children.renamedToast', { name: (data.child && data.child.name) || name }))
+        } catch (err) {
+          setBusy(null)
+          setError(errorText(err, t))
+        }
+      }
+      async function resetTest(child) {
+        if (busyRef.current) return
+        if (!window.confirm(t('children.resetConfirm'))) return
+        setError('')
+        const token = `reset:${child.id}`
+        setBusy(token)
+        try {
+          const data = await apiFetch(`/children/${encodeURIComponent(child.id)}/reset`, { method: 'POST', body: '{}' })
+          setBusy(null)
+          onUpdated(data.state, t('children.resetToast'))
+        } catch (err) {
+          setBusy(null)
+          setError(errorText(err, t))
+        }
+      }
+      async function removeChild(child) {
+        if (busyRef.current || child.isTest) return
+        if (!window.confirm(t('children.deleteConfirm', { name: child.name }))) return
+        setError('')
+        const token = `delete:${child.id}`
+        setBusy(token)
+        try {
+          const data = await apiFetch(`/children/${encodeURIComponent(child.id)}`, { method: 'DELETE' })
+          setBusy(null)
+          if (editingId === child.id) { setEditingId(null); setEditName('') }
+          onUpdated(data.state, t('children.deletedToast'))
+        } catch (err) {
+          setBusy(null)
+          setError(errorText(err, t))
+        }
+      }
+
+      function avatarOf(child, extraClass) {
+        return h('span', { className: `dr-child-avatar ${extraClass}${child.isTest ? ' is-test' : ''}`, 'aria-hidden': 'true' },
+          child.isTest ? h(Icon, { name: 'flask', size: 20 }) : (Array.from(String(child.name || ''))[0] || '?')
+        )
+      }
+
+      return h(Modal, { className: 'dr-children-modal', titleId: 'dr-children-title', onClose: handleClose },
+        h('div', { className: 'dr-modal-head' },
+          h('div', { className: 'dr-modal-heading' },
+            h('span', { className: 'dr-modal-head-icon is-children' }, h(Icon, { name: 'users', size: 19 })),
+            h('div', null,
+              h('h2', { id: 'dr-children-title' }, t('children.title')),
+              h('p', null, t('children.subtitle'))
+            )
+          ),
+          h('button', {
+            type: 'button', className: 'dr-icon-button', onClick: handleClose, disabled: !!busy,
+            'aria-label': t('action.close'), title: t('action.close'),
+          }, h(Icon, { name: 'x', size: 18 }))
+        ),
+        h('div', { className: 'dr-modal-body dr-children-body' },
+          error ? h('div', { className: 'dr-form-message is-error', role: 'alert' }, h(Icon, { name: 'alert', size: 16 }), h('span', null, error)) : null,
+          h('div', { className: 'dr-children-test-note' },
+            h('span', { className: 'dr-children-test-note-icon' }, h(Icon, { name: 'flask', size: 19 })),
+            h('div', null, h('strong', null, t('children.testTitle')), h('p', null, t('children.testHint')))
+          ),
+          h('div', { className: 'dr-children-list', role: 'list', 'aria-label': t('children.listAria') },
+            children.map((child) => {
+              const active = child.id === state.activeChildId
+              const editing = editingId === child.id
+              return h('div', {
+                key: child.id, role: 'listitem',
+                className: `dr-child-row${active ? ' is-active' : ''}${child.isTest ? ' is-test' : ''}${editing ? ' is-editing' : ''}`,
+              },
+                editing
+                  ? h('form', { className: 'dr-child-rename', onSubmit: (event) => saveRename(event, child) },
+                      avatarOf(child, 'dr-child-row-avatar'),
+                      h('div', { className: 'dr-child-rename-main' },
+                        h('label', { className: 'dr-visually-hidden', htmlFor: `dr-child-rename-${child.id}` }, t('children.renameLabel')),
+                        h('input', {
+                          id: `dr-child-rename-${child.id}`, className: 'dr-child-input', type: 'text', value: editName,
+                          onChange: (event) => { setEditName(event.target.value); if (error) setError('') },
+                          maxLength: 40, disabled: !!busy, autoFocus: true, autoComplete: 'off',
+                        }),
+                        h('div', { className: 'dr-child-rename-actions' },
+                          h('button', { type: 'submit', className: 'dr-button dr-button-primary dr-button-sm', disabled: !!busy || !editName.trim() },
+                            busy === `rename:${child.id}` ? h(Spinner, { small: true }) : h(Icon, { name: 'check', size: 14, strokeWidth: 2.2 }),
+                            h('span', null, t('children.saveRename'))
+                          ),
+                          h('button', { type: 'button', className: 'dr-button dr-button-quiet dr-button-sm', onClick: cancelRename, disabled: !!busy }, t('children.cancelRename'))
+                        )
+                      )
+                    )
+                  : h(React.Fragment, null,
+                      avatarOf(child, 'dr-child-row-avatar'),
+                      h('div', { className: 'dr-child-row-copy' },
+                        h('div', { className: 'dr-child-row-name-line' },
+                          h('strong', { className: 'dr-child-row-name' }, child.name),
+                          active ? h('span', { className: 'dr-child-row-badge is-current' }, t('children.currentBadge')) : null,
+                          child.isTest ? h('span', { className: 'dr-child-row-badge is-test' }, h(Icon, { name: 'flask', size: 11 }), t('children.testBadge')) : null,
+                          child.id === 'child-main' && !child.isTest ? h('span', { className: 'dr-child-row-badge is-base' }, t('children.baseBadge')) : null
+                        ),
+                        h('div', { className: 'dr-child-row-meta' },
+                          h('span', null, t('children.entryCount', { n: child.entryCount || 0 })),
+                          child.isTest ? h('span', { className: 'dr-child-row-hint' }, t('children.testNameLocked')) : null
+                        )
+                      ),
+                      h('div', { className: 'dr-child-row-actions' },
+                        child.isTest ? h('button', {
+                          type: 'button', className: 'dr-button dr-button-quiet dr-button-sm dr-child-reset',
+                          onClick: () => resetTest(child), disabled: !!busy,
+                        },
+                          busy === `reset:${child.id}` ? h(Spinner, { small: true }) : h(Icon, { name: 'rotate', size: 14 }),
+                          h('span', null, t('children.resetTest'))
+                        ) : null,
+                        h('button', {
+                          type: 'button', className: 'dr-button dr-button-quiet dr-button-sm', onClick: () => startRename(child),
+                          disabled: !!busy || child.isTest, title: child.isTest ? t('children.testNameLocked') : t('children.rename'),
+                        },
+                          h(Icon, { name: 'pen', size: 14 }), h('span', null, t('children.rename'))
+                        ),
+                        child.isTest ? null : h('button', {
+                          type: 'button', className: 'dr-button dr-button-quiet dr-button-sm dr-child-delete',
+                          onClick: () => removeChild(child), disabled: !!busy,
+                          'aria-label': t('children.deleteAria', { name: child.name }),
+                        },
+                          busy === `delete:${child.id}` ? h(Spinner, { small: true }) : h(Icon, { name: 'trash', size: 14 }),
+                          h('span', null, t('children.delete'))
+                        )
+                      ),
+                    )
+              )
+            })
+          ),
+          h('form', { className: 'dr-child-create', onSubmit: createChild },
+            h('label', { className: 'dr-field-label', htmlFor: 'dr-child-new-name' }, t('children.newLabel')),
+            h('div', { className: 'dr-child-create-row' },
+              h('input', {
+                id: 'dr-child-new-name', className: 'dr-child-input dr-child-create-input', type: 'text', value: newName,
+                onChange: (event) => { setNewName(event.target.value); if (error) setError('') },
+                placeholder: t('children.namePlaceholder'), maxLength: 40, disabled: !!busy, autoComplete: 'off',
+                'data-autofocus': 'true',
+              }),
+              h('button', { type: 'submit', className: 'dr-button dr-button-primary dr-child-create-btn', disabled: !!busy || !newName.trim() },
+                busy === 'creating' ? h(Spinner, { small: true }) : h(Icon, { name: 'plus', size: 16, strokeWidth: 2.2 }),
+                h('span', null, t('children.add'))
+              )
+            ),
+            h('small', { className: 'dr-field-small dr-child-create-hint' }, t('children.newHint'))
+          )
+        ),
+        h('div', { className: 'dr-modal-foot dr-children-foot' },
+          h('span', { className: 'dr-foot-note' }, h(Icon, { name: 'lock', size: 13 }), h('span', null, t('children.localNote'))),
+          h('div', { className: 'dr-modal-foot-actions' },
+            h('button', { type: 'button', className: 'dr-button dr-button-ghost', onClick: handleClose, disabled: !!busy }, t('action.close'))
+          )
+        )
+      )
+    }
+
     // ---------- Toast ----------
 
     function ToastView(props) {
@@ -5856,6 +6860,8 @@ window.__ModuleLoader__.load({
       const [viewMonth, setViewMonth] = useState('')
       const [showEntry, setShowEntry] = useState(false)
       const [showSettings, setShowSettings] = useState(false)
+      const [showChildren, setShowChildren] = useState(false)
+      const [switching, setSwitching] = useState(false)
       const [photo, setPhoto] = useState(null)
       const [busyTask, setBusyTask] = useState(null)
       const [toast, setToast] = useState(null)
@@ -5865,18 +6871,21 @@ window.__ModuleLoader__.load({
       const viewMonthRef = useRef('')
       const busyTaskRef = useRef(null)
       const refreshingRef = useRef(false)
+      const switchingRef = useRef(false)
+      const epochRef = useRef(0)
       const toastTimerRef = useRef(null)
       const modalOpenRef = useRef(false)
       stateRef.current = state
       selectedDateRef.current = selectedDate
       viewMonthRef.current = viewMonth
       busyTaskRef.current = busyTask
-      modalOpenRef.current = !!(showEntry || showSettings || photo)
+      modalOpenRef.current = !!(showEntry || showSettings || showChildren || photo)
 
       function applyFreshState(next) {
         const prev = stateRef.current
         const previousSelected = selectedDateRef.current
-        if (!prev || !previousSelected || (next.today !== prev.today && previousSelected === prev.today)) {
+        const childChanged = !!prev && prev.activeChildId !== next.activeChildId
+        if (!prev || !previousSelected || childChanged || (next.today !== prev.today && previousSelected === prev.today)) {
           selectedDateRef.current = next.today
           viewMonthRef.current = monthOf(next.today)
           setSelectedDate(next.today)
@@ -5888,7 +6897,8 @@ window.__ModuleLoader__.load({
       }
 
       async function loadState(silent) {
-        if (silent && refreshingRef.current) return
+        if (silent && (refreshingRef.current || switchingRef.current)) return
+        const epoch = epochRef.current
         if (!silent) {
           setLoading(true)
           setLoadError('')
@@ -5897,27 +6907,30 @@ window.__ModuleLoader__.load({
         }
         try {
           const data = await apiFetch('/state')
+          if (epoch !== epochRef.current) return
           applyFreshState(data)
         } catch (error) {
+          if (epoch !== epochRef.current) return
           if (stateRef.current) setRefreshError(true)
           else setLoadError(errorText(error, t))
         } finally {
           if (silent) refreshingRef.current = false
-          else setLoading(false)
+          else if (epoch === epochRef.current) setLoading(false)
         }
       }
 
       useEffect(() => {
         let alive = true
+        const epoch = epochRef.current
         ;(async () => {
           try {
             const data = await apiFetch('/state')
-            if (!alive) return
+            if (!alive || epoch !== epochRef.current) return
             applyFreshState(data)
           } catch (error) {
-            if (alive) setLoadError(errorText(error, t))
+            if (alive && epoch === epochRef.current) setLoadError(errorText(error, t))
           } finally {
-            if (alive) setLoading(false)
+            if (alive && epoch === epochRef.current) setLoading(false)
           }
         })()
         return () => { alive = false }
@@ -5926,7 +6939,7 @@ window.__ModuleLoader__.load({
       useEffect(() => {
         function refreshIfIdle() {
           if (document.visibilityState !== 'visible') return
-          if (!stateRef.current || modalOpenRef.current || busyTaskRef.current) return
+          if (!stateRef.current || modalOpenRef.current || busyTaskRef.current || switchingRef.current) return
           loadState(true)
         }
         const timer = window.setInterval(refreshIfIdle, 60000)
@@ -5966,15 +6979,57 @@ window.__ModuleLoader__.load({
         if (stateRef.current) selectDate(stateRef.current.today)
       }
 
+      async function handleSwitchChild(child) {
+        if (!child || switchingRef.current || busyTaskRef.current) return
+        const before = stateRef.current
+        if (!before || !child.id || child.id === before.activeChildId) return
+        switchingRef.current = true
+        setSwitching(true)
+        const epoch = ++epochRef.current
+        try {
+          const data = await apiFetch('/children/select', { method: 'POST', body: JSON.stringify({ id: child.id }) })
+          if (epoch !== epochRef.current) return
+          applyFreshState(data.state)
+        } catch (error) {
+          if (epoch !== epochRef.current) return
+          switchingRef.current = false
+          setSwitching(false)
+          showToast('error', errorText(error, t))
+          loadState(true)
+        } finally {
+          if (epoch === epochRef.current) {
+            switchingRef.current = false
+            setSwitching(false)
+          }
+        }
+      }
+
+      function handleWorkspaceUpdated(nextState, message) {
+        if (!nextState) return
+        const previous = stateRef.current
+        const activeChanged = !!previous && previous.activeChildId !== nextState.activeChildId
+        applyFreshState(nextState)
+        if (activeChanged) {
+          setShowChildren(false)
+          setShowEntry(false)
+          setShowSettings(false)
+          setPhoto(null)
+        }
+        if (message) showToast('success', message)
+      }
+
       async function handleReview(subject, id, result) {
-        if (busyTaskRef.current) return
+        if (busyTaskRef.current || switchingRef.current) return
         const before = stateRef.current
         const item = before && before.subjects[subject].items.find((entry) => entry.id === id)
         const task = { subject, id, result }
         busyTaskRef.current = task
         setBusyTask(task)
         try {
-          const data = await apiFetch('/review', { method: 'POST', body: JSON.stringify({ subject, id, result }) })
+          const data = await apiFetch('/review', {
+            method: 'POST', body: JSON.stringify({ subject, id, result, childId: before.activeChildId }),
+            childId: before.activeChildId,
+          })
           applyFreshState(data.state)
           const word = item ? item.text : ''
           showToast(result === 'correct' ? 'success' : 'warning', result === 'correct'
@@ -6082,6 +7137,15 @@ window.__ModuleLoader__.load({
                 )
               )
             ),
+            h(ChildrenBar, {
+              children: state.children,
+              activeChildId: state.activeChildId,
+              t,
+              onSwitch: handleSwitchChild,
+              onManage: () => { if (!busyTaskRef.current && !switchingRef.current) setShowChildren(true) },
+              disabled: switching || !!busyTask,
+              switching,
+            }),
             refreshError ? h('div', { className: 'dr-refresh-banner', role: 'status' },
               h(Icon, { name: 'alert', size: 16 }),
               h('span', null, t('error.refresh')),
@@ -6116,6 +7180,10 @@ window.__ModuleLoader__.load({
         showSettings ? h(SettingsDialog, {
           state, t, onClose: () => setShowSettings(false),
           onSaved: handleSettingsSaved, onRestored: handleRestored,
+        }) : null,
+        showChildren ? h(ChildrenDialog, {
+          state, t, onClose: () => setShowChildren(false),
+          onUpdated: handleWorkspaceUpdated,
         }) : null,
         photo ? h(PhotoModal, { upload: photo, t, onClose: () => setPhoto(null) }) : null,
         h(ToastView, { toast, onDismiss: dismissToast, t })

@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import { recognizeImage } from './ocr.js'
-import { DictationStore, UserError } from './store.js'
+import { UserError } from './store.js'
+import { DictationWorkspace } from './workspace.js'
 
 export const name = 'dictation-review'
 export const inject = ['webServer']
@@ -46,14 +47,14 @@ function uploadRouteId(raw) {
 }
 
 export function apply(ctx) {
-  let store = null
+  let workspace = null
   let initError = null
-  try { store = new DictationStore() } catch (error) {
+  try { workspace = new DictationWorkspace() } catch (error) {
     initError = error
     console.error('[dictation-review] 本地数据初始化失败：', error)
   }
   const ready = () => {
-    if (store) return store
+    if (workspace) return workspace
     throw new UserError(`本地词库暂时无法使用：${initError?.message || '初始化失败'}`, 500)
   }
 
@@ -69,10 +70,61 @@ export function apply(ctx) {
       return
     }
     try {
-      const db = ready()
+      const ws = ready()
 
       if (rel === '/state' && (method === 'GET' || method === 'HEAD')) {
-        sendJson(res, 200, db.publicState())
+        sendJson(res, 200, ws.publicState())
+        return
+      }
+
+      // Child management never depends on which child is currently selected.
+      if (rel === '/children' && method === 'POST') {
+        const body = await readJson(req, JSON_LIMIT)
+        const child = ws.createChild(body.name)
+        sendJson(res, 200, { ok: true, child: { id: child.id, name: child.name }, state: ws.publicState() })
+        return
+      }
+
+      if (rel === '/children/select' && method === 'POST') {
+        const body = await readJson(req, JSON_LIMIT)
+        if (typeof body.id !== 'string' || !body.id) throw new UserError('缺少孩子编号')
+        const child = ws.selectChild(body.id)
+        sendJson(res, 200, { ok: true, child: { id: child.id, name: child.name }, state: ws.publicState() })
+        return
+      }
+
+      const childResetMatch = rel.match(/^\/children\/([^/]+)\/reset$/)
+      if (childResetMatch && method === 'POST') {
+        await readJson(req, JSON_LIMIT)
+        const child = ws.resetTestChild(childResetMatch[1])
+        sendJson(res, 200, { ok: true, child: { id: child.id, name: child.name }, state: ws.publicState() })
+        return
+      }
+
+      const childMatch = rel.match(/^\/children\/([^/]+)$/)
+      if (childMatch && method === 'PATCH') {
+        const body = await readJson(req, JSON_LIMIT)
+        const child = ws.renameChild(childMatch[1], body.name)
+        sendJson(res, 200, { ok: true, child: { id: child.id, name: child.name }, state: ws.publicState() })
+        return
+      }
+
+      if (childMatch && method === 'DELETE') {
+        const child = ws.deleteChild(childMatch[1])
+        sendJson(res, 200, { ok: true, child: { id: child.id, name: child.name }, state: ws.publicState() })
+        return
+      }
+
+      // Every data request acts on the selected child. A stale tab must not
+      // accidentally write to the wrong child after another tab switched.
+      const suppliedChild = req.headers['x-dictation-child']
+      if (suppliedChild !== undefined && String(suppliedChild) !== ws.activeChildId()) {
+        throw new UserError('当前使用的孩子已经切换，请刷新页面后再试', 409)
+      }
+      const db = ws.activeStore()
+
+      if (rel === '/state' && (method === 'POST' || method === 'PATCH' || method === 'DELETE' || method === 'PUT')) {
+        sendJson(res, 405, { error: '不支持这个操作' })
         return
       }
 
@@ -88,7 +140,7 @@ export function apply(ctx) {
         const result = db.addEntries(body.subject, body.entries, uploadId
           ? { via: 'photo', uploadId }
           : { via: 'entry' })
-        sendJson(res, 200, { ok: true, result, state: db.publicState() })
+        sendJson(res, 200, { ok: true, result, state: ws.publicState() })
         return
       }
 
@@ -96,14 +148,14 @@ export function apply(ctx) {
         const body = await readJson(req, JSON_LIMIT)
         if (typeof body.id !== 'string') throw new UserError('缺少词条编号')
         const result = db.markResult(body.subject, body.id, body.result)
-        sendJson(res, 200, { ok: true, result: { id: result.item.id, result: result.event.result }, state: db.publicState() })
+        sendJson(res, 200, { ok: true, result: { id: result.item.id, result: result.event.result }, state: ws.publicState() })
         return
       }
 
       if (rel === '/settings' && method === 'PATCH') {
         const body = await readJson(req, JSON_LIMIT)
         db.updateSettings(body)
-        sendJson(res, 200, { ok: true, state: db.publicState() })
+        sendJson(res, 200, { ok: true, state: ws.publicState() })
         return
       }
 
@@ -116,7 +168,7 @@ export function apply(ctx) {
             id: meta.id, subject: meta.subject, filename: meta.filename, mime: meta.mime,
             size: meta.size, createdAt: meta.createdAt, url: `/api/dictation-review/uploads/${encodeURIComponent(meta.id)}/file`,
           },
-          state: db.publicState(),
+          state: ws.publicState(),
         })
         return
       }
@@ -128,7 +180,7 @@ export function apply(ctx) {
         if (!action && method === 'DELETE') {
           const removed = db.removeUpload(uploadId)
           if (!removed) throw new UserError('没有找到这张照片', 404)
-          sendJson(res, 200, { ok: true, state: db.publicState() })
+          sendJson(res, 200, { ok: true, state: ws.publicState() })
           return
         }
         if (action === 'file' && (method === 'GET' || method === 'HEAD')) {
@@ -182,13 +234,16 @@ export function apply(ctx) {
       if (rel === '/backup/restore' && method === 'POST') {
         const body = await readJson(req, RESTORE_LIMIT)
         const summary = db.importBackup(body)
-        sendJson(res, 200, { ok: true, summary, state: db.publicState() })
+        sendJson(res, 200, { ok: true, summary, state: ws.publicState() })
         return
       }
 
       // Known paths with the wrong method get a useful 405; unknown paths stay 404.
-      const known = new Set(['/state', '/entries', '/review', '/settings', '/uploads', '/backup', '/backup/restore'])
-      if (known.has(rel) || uploadMatch) {
+      const known = new Set([
+        '/state', '/entries', '/review', '/settings', '/uploads', '/backup', '/backup/restore',
+        '/children', '/children/select',
+      ])
+      if (known.has(rel) || uploadMatch || childMatch || childResetMatch) {
         sendJson(res, 405, { error: '不支持这个操作' })
         return
       }
