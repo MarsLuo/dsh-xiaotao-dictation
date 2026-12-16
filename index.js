@@ -1,0 +1,208 @@
+import fs from 'node:fs'
+import { recognizeImage } from './ocr.js'
+import { DictationStore, UserError } from './store.js'
+
+export const name = 'dictation-review'
+export const inject = ['webServer']
+
+const BASE = '/api/dictation-review'
+const JSON_LIMIT = 2 * 1024 * 1024
+const UPLOAD_LIMIT = 32 * 1024 * 1024
+const RESTORE_LIMIT = 180 * 1024 * 1024
+
+function sendJson(res, status, value) {
+  if (res.writableEnded) return
+  const body = JSON.stringify(value)
+  res.writeHead(status, {
+    'content-type': 'application/json; charset=utf-8',
+    'content-length': Buffer.byteLength(body),
+    'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff',
+  })
+  res.end(body)
+}
+
+async function readJson(req, limit) {
+  const declared = Number(req.headers['content-length'])
+  if (Number.isFinite(declared) && declared > limit) throw new UserError('提交的内容太大', 413)
+  const chunks = []
+  let size = 0
+  for await (const chunk of req) {
+    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)
+    size += buf.length
+    if (size > limit) throw new UserError('提交的内容太大', 413)
+    chunks.push(buf)
+  }
+  const text = Buffer.concat(chunks).toString('utf8')
+  if (!text.trim()) return {}
+  try { return JSON.parse(text) } catch { throw new UserError('提交的数据不是有效的 JSON') }
+}
+
+function uploadRouteId(raw) {
+  let value
+  try { value = decodeURIComponent(raw) } catch { throw new UserError('链接格式不正确') }
+  if (!/^[A-Za-z0-9_-]{6,80}$/.test(value)) throw new UserError('照片编号不正确')
+  return value
+}
+
+export function apply(ctx) {
+  let store = null
+  let initError = null
+  try { store = new DictationStore() } catch (error) {
+    initError = error
+    console.error('[dictation-review] 本地数据初始化失败：', error)
+  }
+  const ready = () => {
+    if (store) return store
+    throw new UserError(`本地词库暂时无法使用：${initError?.message || '初始化失败'}`, 500)
+  }
+
+  const handler = async (req, res) => {
+    const method = String(req.method || 'GET').toUpperCase()
+    let rel
+    try {
+      const url = new URL(req.url || '/', 'http://dictation.local')
+      rel = url.pathname.slice(BASE.length) || '/'
+      if (!rel.startsWith('/')) rel = `/${rel}`
+    } catch {
+      sendJson(res, 400, { error: '请求地址不正确' })
+      return
+    }
+    try {
+      const db = ready()
+
+      if (rel === '/state' && (method === 'GET' || method === 'HEAD')) {
+        sendJson(res, 200, db.publicState())
+        return
+      }
+
+      if (rel === '/entries' && method === 'POST') {
+        const body = await readJson(req, JSON_LIMIT)
+        if (!Array.isArray(body.entries)) throw new UserError('请提交要录入的词条')
+        const uploadId = typeof body.uploadId === 'string' && body.uploadId ? body.uploadId : null
+        if (uploadId) {
+          const upload = db.getUpload(uploadId)
+          if (!upload) throw new UserError('照片不存在或已被移除，请重新上传', 404)
+          if (upload.subject !== body.subject) throw new UserError('照片与所选科目不一致', 400)
+        }
+        const result = db.addEntries(body.subject, body.entries, uploadId
+          ? { via: 'photo', uploadId }
+          : { via: 'entry' })
+        sendJson(res, 200, { ok: true, result, state: db.publicState() })
+        return
+      }
+
+      if (rel === '/review' && method === 'POST') {
+        const body = await readJson(req, JSON_LIMIT)
+        if (typeof body.id !== 'string') throw new UserError('缺少词条编号')
+        const result = db.markResult(body.subject, body.id, body.result)
+        sendJson(res, 200, { ok: true, result: { id: result.item.id, result: result.event.result }, state: db.publicState() })
+        return
+      }
+
+      if (rel === '/settings' && method === 'PATCH') {
+        const body = await readJson(req, JSON_LIMIT)
+        db.updateSettings(body)
+        sendJson(res, 200, { ok: true, state: db.publicState() })
+        return
+      }
+
+      if (rel === '/uploads' && method === 'POST') {
+        const body = await readJson(req, UPLOAD_LIMIT)
+        const meta = db.saveUpload(body)
+        sendJson(res, 200, {
+          ok: true,
+          upload: {
+            id: meta.id, subject: meta.subject, filename: meta.filename, mime: meta.mime,
+            size: meta.size, createdAt: meta.createdAt, url: `/api/dictation-review/uploads/${encodeURIComponent(meta.id)}/file`,
+          },
+          state: db.publicState(),
+        })
+        return
+      }
+
+      const uploadMatch = rel.match(/^\/uploads\/([^/]+)(?:\/(ocr|file))?$/)
+      if (uploadMatch) {
+        const uploadId = uploadRouteId(uploadMatch[1])
+        const action = uploadMatch[2]
+        if (!action && method === 'DELETE') {
+          const removed = db.removeUpload(uploadId)
+          if (!removed) throw new UserError('没有找到这张照片', 404)
+          sendJson(res, 200, { ok: true, state: db.publicState() })
+          return
+        }
+        if (action === 'file' && (method === 'GET' || method === 'HEAD')) {
+          const upload = db.getUpload(uploadId)
+          if (!upload) throw new UserError('没有找到这张照片', 404)
+          const stat = fs.statSync(upload.filePath)
+          res.writeHead(200, {
+            'content-type': upload.mime || 'application/octet-stream',
+            'content-length': stat.size,
+            'cache-control': 'private, max-age=3600',
+            'x-content-type-options': 'nosniff',
+          })
+          if (method === 'HEAD') res.end()
+          else fs.createReadStream(upload.filePath).pipe(res)
+          return
+        }
+        if (action === 'ocr' && method === 'POST') {
+          const upload = db.getUpload(uploadId)
+          if (!upload) throw new UserError('没有找到这张照片', 404)
+          // Drain an optional small options object; OCR always uses the photo's own subject.
+          await readJson(req, JSON_LIMIT).catch(() => ({}))
+          const allowOnline = db.state.settings.ocrMode === 'local+online'
+          const result = await recognizeImage({
+            filePath: upload.filePath, mime: upload.mime, subject: upload.subject, allowOnline,
+          })
+          sendJson(res, 200, {
+            ok: true,
+            engine: result.engine,
+            candidates: result.candidates || [],
+            warnings: result.warnings || [],
+            text: String(result.text || '').slice(0, 4000),
+          })
+          return
+        }
+      }
+
+      if (rel === '/backup' && (method === 'GET' || method === 'HEAD')) {
+        const backup = db.exportBackup()
+        const body = JSON.stringify(backup)
+        res.writeHead(200, {
+          'content-type': 'application/json; charset=utf-8',
+          'content-disposition': `attachment; filename="dictation-review-backup-${db.today()}.json"`,
+          'content-length': Buffer.byteLength(body),
+          'cache-control': 'no-store',
+          'x-content-type-options': 'nosniff',
+        })
+        res.end(method === 'HEAD' ? undefined : body)
+        return
+      }
+
+      if (rel === '/backup/restore' && method === 'POST') {
+        const body = await readJson(req, RESTORE_LIMIT)
+        const summary = db.importBackup(body)
+        sendJson(res, 200, { ok: true, summary, state: db.publicState() })
+        return
+      }
+
+      // Known paths with the wrong method get a useful 405; unknown paths stay 404.
+      const known = new Set(['/state', '/entries', '/review', '/settings', '/uploads', '/backup', '/backup/restore'])
+      if (known.has(rel) || uploadMatch) {
+        sendJson(res, 405, { error: '不支持这个操作' })
+        return
+      }
+      sendJson(res, 404, { error: '接口不存在' })
+    } catch (error) {
+      if (res.writableEnded) return
+      if (error instanceof UserError) {
+        sendJson(res, error.status || 400, { error: error.message })
+      } else {
+        console.error('[dictation-review] 请求处理失败：', error)
+        sendJson(res, 500, { error: `操作没有完成：${String(error?.message || error).slice(0, 300)}` })
+      }
+    }
+  }
+
+  ctx.effect(() => ctx.webServer.register({ kind: 'prefix', path: BASE, handler }), 'dictation-review: local API routes')
+}

@@ -1,0 +1,186 @@
+import assert from 'node:assert/strict'
+import {
+  GAPS, MASTERED_STEP, addDays, createDefaultState, createItem, dateInTZ, itemTags, parseEntryText,
+  rebuildItemFromEvents, recordCorrect, recordWrong, sanitizeSettings, simulateSubject, validateImportedState,
+  validateWordText,
+} from '../core.js'
+import { candidatesFromOcr, parseOcrStdout } from '../ocr.js'
+
+const TZ = 'Asia/Shanghai'
+const at = (date, time = '08:00:00') => new Date(`${date}T${time}+08:00`).toISOString()
+const WRONG = 'wrong'
+const CORRECT = 'correct'
+const clone = (x) => structuredClone(x)
+
+function wrongOn(subject, text, date, time) {
+  return createItem(subject, text, at(date, time), TZ)
+}
+
+function correctOn(item, date, time) {
+  return recordCorrect(item, at(date, time), date, 'review')
+}
+
+function run(name, fn) {
+  try { fn(); console.log(`PASS ${name}`) } catch (error) { console.error(`FAIL ${name}`); throw error }
+}
+
+run('初始错误：从 D0 开始，首次在 D+1 到期，且今天不排入计划', () => {
+  const item = wrongOn('en', 'apple', '2026-01-01')
+  assert.equal(item.step, 0)
+  assert.equal(item.totalWrong, 1)
+  assert.equal(item.nextDue, '2026-01-02')
+  const days = simulateSubject('en', [item], 20, '2026-01-01', '2026-01-03')
+  assert.deepEqual(days['2026-01-01'].tasks, [])
+  assert.equal(days['2026-01-01'].wrong.length, 1)
+  assert.deepEqual(days['2026-01-02'].tasks.map((t) => [t.id, t.status, t.dueKind]), [[item.id, 'projected', 'scheduled']])
+  const onDueDay = simulateSubject('en', [item], 20, '2026-01-02', '2026-01-02')
+  assert.deepEqual(onDueDay['2026-01-02'].tasks.map((t) => [t.id, t.status, t.dueKind]), [[item.id, 'pending', 'due']])
+})
+
+run('连续答对：1/2/4/7/15 天间隔，长期阶段三次 15 天后掌握', () => {
+  const item = wrongOn('en', 'apple', '2026-01-01')
+  const schedule = [
+    ['2026-01-02', '2026-01-04'],
+    ['2026-01-04', '2026-01-08'],
+    ['2026-01-08', '2026-01-15'],
+    ['2026-01-15', '2026-01-30'],
+    ['2026-01-30', '2026-02-14'],
+    ['2026-02-14', '2026-03-01'],
+    ['2026-03-01', '2026-03-16'],
+  ]
+  for (const [reviewDate, next] of schedule) {
+    const dueToday = simulateSubject('en', [item], 20, reviewDate, reviewDate)[reviewDate]
+    assert.ok(dueToday.tasks.some((t) => t.id === item.id && t.status === 'pending'), `应排入 ${reviewDate}`)
+    const r = correctOn(item, reviewDate)
+    assert.equal(r.changed, true)
+    assert.equal(item.status, 'learning')
+    assert.equal(item.nextDue, next, `复习日 ${reviewDate} 后的下次到期`)
+  }
+  correctOn(item, '2026-03-16')
+  assert.equal(item.step, MASTERED_STEP)
+  assert.equal(item.status, 'mastered')
+  assert.equal(item.nextDue, null)
+  assert.equal(item.totalCorrect, 8)
+  const later = simulateSubject('en', [item], 20, '2026-04-20', '2026-06-01')
+  assert.equal(Object.entries(later).filter(([d]) => d >= '2026-04-20').some(([, day]) => day.tasks.some((t) => t.id === item.id)), false)
+})
+
+run('答错重置：任何一步答错都回到第 0 步并次日重来', () => {
+  const item = wrongOn('zh', '苹果', '2026-01-01')
+  correctOn(item, '2026-01-02')
+  correctOn(item, '2026-01-04')
+  assert.equal(item.nextDue, '2026-01-08')
+  const before = item.totalCorrect
+  const r = recordWrong(item, at('2026-01-08'), '2026-01-08', 'review-wrong')
+  assert.equal(r.changed, true)
+  assert.equal(item.step, 0)
+  assert.equal(item.totalWrong, 2)
+  assert.equal(item.totalCorrect, before)
+  assert.equal(item.nextDue, '2026-01-09')
+  correctOn(item, '2026-01-09')
+  assert.equal(item.nextDue, '2026-01-11')
+})
+
+run('每日上限：先到期先排，超出上限顺延；漏做次日仍最优先', () => {
+  const a = wrongOn('en', 'alpha', '2026-01-01', '08:00:00')
+  const b = wrongOn('en', 'bravo', '2026-01-01', '09:00:00')
+  const c = wrongOn('en', 'charlie', '2026-01-01', '10:00:00')
+  const days = simulateSubject('en', [a, b, c], 2, '2026-01-02', '2026-01-04')
+  assert.equal(days['2026-01-02'].tasks.length, 2)
+  assert.deepEqual(days['2026-01-02'].tasks.map((t) => t.id).sort(), [a.id, b.id].sort())
+  assert.equal(days['2026-01-02'].tasks.find((t) => t.id === c.id), undefined)
+  // 01-02 的 a、b 若当天完成，下一轮在 01-04；被上限挤掉的 c 在 01-03 单独补上。
+  assert.deepEqual(days['2026-01-03'].tasks.map((t) => [t.id, t.status]), [[c.id, 'projected']])
+  assert.deepEqual(days['2026-01-04'].tasks.map((t) => t.id).sort(), [a.id, b.id].sort())
+})
+
+run('漏做逾期：未完成任务继续保留原到期顺序并优先于新到期', () => {
+  const a = wrongOn('zh', '春天', '2026-01-01')
+  const b = wrongOn('zh', '花朵', '2026-01-02')
+  // a 原定 01-02 漏做；b 原定 01-03 到期。01-03 只做 1 个时应先排 a。
+  const days = simulateSubject('zh', [a, b], 1, '2026-01-03', '2026-01-05')
+  assert.deepEqual(days['2026-01-03'].tasks.map((t) => t.id), [a.id])
+  // 在过去日期 01-02 的视图里 a 被标为 missed。
+  const history = simulateSubject('zh', [a, b], 1, '2026-01-03', '2026-01-03')
+  assert.equal(history['2026-01-02'].tasks[0].status, 'missed')
+  assert.equal(days['2026-01-03'].tasks[0].dueKind, 'overdue')
+  // a、c 都在 01-02 到期却漏做，b 今天才到期：上限 2 时先排更早到期的 a、c，b 顺延到 01-04。
+  const c = wrongOn('zh', '蜜蜂', '2026-01-01', '10:00:00')
+  const backlog = simulateSubject('zh', [a, b, c], 2, '2026-01-03', '2026-01-04')
+  assert.deepEqual(backlog['2026-01-03'].tasks.map((t) => t.id).sort(), [a.id, c.id].sort())
+  assert.deepEqual(backlog['2026-01-04'].tasks.map((t) => [t.id, t.status]), [[b.id, 'projected']])
+})
+
+run('每日计划固定：当天新答错的词不会挤掉当天既有计划的后续任务', () => {
+  const a = wrongOn('en', 'alpha', '2026-01-01', '08:00:00')
+  const b = wrongOn('en', 'bravo', '2026-01-01', '09:00:00')
+  // 01-02 a 计划内被答错，b 计划内仍存在（status=pending），而 a 的改期只影响 01-03。
+  const days = simulateSubject('en', [a, b], 2, '2026-01-02', '2026-01-04')
+  assert.equal(days['2026-01-02'].tasks.length, 2)
+  const again = clone([a, b])
+  again[0].events.push({ id: 'ev-wrong-same-day', at: at('2026-01-02', '20:00:00'), date: '2026-01-02', result: 'wrong', via: 'entry' })
+  const after = simulateSubject('en', again, 2, '2026-01-02', '2026-01-04')
+  assert.equal(after['2026-01-02'].tasks.length, 2)
+  const lastA = after['2026-01-02'].tasks.find((t) => t.id === a.id)
+  assert.equal(lastA.status, 'wrong')
+  assert.equal(after['2026-01-03'].tasks.some((t) => t.id === a.id), true)
+})
+
+run('同日重复错误幂等；同日正确后仍可再错（重新开始）', () => {
+  const item = wrongOn('en', 'apple', '2026-01-01')
+  const r = recordWrong(item, at('2026-01-01', '20:00:00'), '2026-01-01', 'entry')
+  assert.equal(r.changed, false)
+  assert.equal(item.totalWrong, 1)
+  correctOn(item, '2026-01-02', '08:00:00')
+  assert.equal(item.step, 1)
+  const again = recordWrong(item, at('2026-01-02', '20:00:00'), '2026-01-02', 'review-wrong')
+  assert.equal(again.changed, true)
+  assert.equal(item.step, 0)
+  assert.equal(item.nextDue, '2026-01-03')
+  assert.equal(item.totalWrong, 2)
+})
+
+run('输入规范化与校验：中英文科目分开、中文不拆词、英文不区分大小写', () => {
+  assert.equal(validateWordText('en', 'Apple').normalized, 'apple')
+  assert.equal(validateWordText('en', 'ice cream').normalized, 'ice cream')
+  assert.equal(validateWordText('zh', ' 春 天 ').normalized, '春天')
+  assert.equal(validateWordText('en', '苹果').ok, false)
+  assert.equal(validateWordText('zh', 'apple').ok, false)
+  assert.equal(validateWordText('zh', '苹果。').ok, true)
+  assert.equal(parseEntryText('en', 'apple, banana\norange').join('|'), 'apple|banana|orange')
+  assert.deepEqual(parseEntryText('zh', '春天，花朵；春天\n蜜蜂'), ['春天', '花朵', '蜜蜂'])
+})
+
+run('标签：最近错误（7 天内）与高频错误（累计 ≥2）', () => {
+  const item = wrongOn('en', 'apple', '2026-01-01')
+  const s = structuredClone({ dailyCap: { en: 20, zh: 30 }, recentDays: 7, highFrequencyThreshold: 2 })
+  assert.deepEqual(itemTags(item, '2026-01-07', TZ, s), { recent: true, highFrequency: false })
+  assert.deepEqual(itemTags(item, '2026-01-08', TZ, s), { recent: false, highFrequency: false })
+  recordWrong(item, at('2026-01-08'), '2026-01-08', 'entry')
+  assert.deepEqual(itemTags(item, '2026-01-08', TZ, s), { recent: true, highFrequency: true })
+})
+
+run('设置校验边界、时区日期与导入重建', () => {
+  const s = sanitizeSettings({ dailyCap: { en: 999, zh: 0 }, recentDays: 0, highFrequencyThreshold: 1, ocrMode: 'bad' })
+  assert.deepEqual(s, { dailyCap: { en: 200, zh: 1 }, recentDays: 1, highFrequencyThreshold: 2, ocrMode: 'local' })
+  assert.equal(dateInTZ('2026-01-01T15:59:59Z', TZ), '2026-01-01')
+  assert.equal(dateInTZ('2026-01-01T16:00:00Z', TZ), '2026-01-02')
+  const item = wrongOn('en', 'apple', '2026-01-01')
+  const raw = { subjects: { en: { items: [{ ...item, step: 99, totalWrong: 99, events: item.events }] }, zh: { items: [] } }, settings: { dailyCap: { en: 20, zh: 30 } } }
+  const imported = validateImportedState(raw, TZ)
+  assert.equal(imported.state.subjects.en.items[0].step, 0)
+  assert.equal(imported.state.subjects.en.items[0].totalWrong, 1)
+  assert.equal(imported.summary.items, 1)
+})
+
+run('OCR 候选解析：英文逐词、中文保留连续词块', () => {
+  assert.deepEqual(candidatesFromOcr('en', { lines: [{ text: 'Apple, banana! red apple' }] }), ['Apple', 'banana', 'red'])
+  assert.deepEqual(candidatesFromOcr('zh', { lines: [{ words: [{ text: '春天', x: 0, w: 30, h: 20 }, { text: '来了', x: 32, w: 30, h: 20 }, { text: '花朵', x: 120, w: 28, h: 20 }] }] }), ['春天来了', '花朵'])
+  assert.deepEqual(candidatesFromOcr('zh', { lines: [{ words: [
+    { text: '春', x: 51, w: 70, h: 69 }, { text: '天', x: 123, w: 70, h: 64 },
+    { text: '花', x: 267, w: 70, h: 69 }, { text: '朵', x: 339, w: 70, h: 66 },
+  ] }] }), ['春天', '花朵'])
+  assert.deepEqual(parseOcrStdout('\uFEFFnoise {"ok":true}'), { ok: true })
+})
+
+console.log('core tests done')
