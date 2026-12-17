@@ -4507,6 +4507,272 @@ window.__ModuleLoader__.load({
     flex-basis: 100%;
   }
 }
+
+/* ---------- Compact dictation cards & printable sheet ---------- */
+
+.dr-dictation-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.dr-dictation-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dr-dictation-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dr-dictation-copy h3 {
+  margin: 0;
+  color: var(--dr-ink);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+
+.dr-dictation-date {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin: 0;
+  color: var(--dr-ink-2);
+  font-size: 11.5px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.dr-dictation-tools {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px 8px;
+}
+
+.dr-print-button {
+  flex: none;
+  min-height: 29px;
+  padding: 4px 9px;
+  font-size: 11.5px;
+  gap: 4px;
+}
+
+.dr-dictation-body {
+  margin-top: 12px;
+}
+
+.dr-task-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  align-items: stretch;
+  gap: 8px;
+}
+
+.dr-task-row {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 7px;
+  min-width: 0;
+  padding: 9px 10px;
+  border-radius: 13px;
+}
+
+.dr-task-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+}
+
+.dr-task-index {
+  width: 26px;
+  height: 26px;
+  font-size: 11.5px;
+}
+
+.dr-task-main {
+  flex: 1 1 auto;
+  gap: 2px;
+}
+
+.dr-task-wordline {
+  gap: 4px 5px;
+}
+
+.dr-task-word {
+  font-size: 15px;
+  line-height: 1.38;
+}
+
+.dr-task-meta {
+  gap: 3px 5px;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.dr-task-meta .dr-pill {
+  padding: 1px 6px;
+  font-size: 10.2px;
+  line-height: 1.5;
+}
+
+.dr-task-next {
+  font-size: 10.8px;
+  line-height: 1.45;
+}
+
+.dr-task-actions {
+  flex: none;
+  width: 100%;
+  margin-left: 0;
+  margin-top: auto;
+  padding-left: 0;
+  gap: 5px;
+}
+
+.dr-task-actions .dr-result-button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 30px;
+  padding: 0 4px;
+  gap: 3px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.dr-task-actions .dr-result-button svg {
+  width: 14px;
+  height: 14px;
+}
+
+.dr-print-modal {
+  width: min(1020px, 100%);
+  height: min(900px, calc(100dvh - 32px));
+  max-height: calc(100dvh - 32px);
+}
+
+.dr-print-modal-head {
+  align-items: center;
+}
+
+.dr-print-modal-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 8px;
+  min-height: 0;
+  padding: 14px 18px 12px;
+  overflow: hidden;
+  background: var(--dr-surface-2);
+}
+
+.dr-print-frame {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  border: 1px solid var(--dr-line);
+  border-radius: 14px;
+  background: #efebe1;
+}
+
+.dr-print-error {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--dr-danger-line);
+  border-radius: 10px;
+  background: var(--dr-danger-bg);
+  color: var(--dr-danger);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.dr-print-foot .dr-foot-note {
+  flex: 1 1 280px;
+}
+
+.dr-print-action {
+  min-height: 36px;
+  padding: 8px 18px;
+}
+
+@media (max-width: 760px) {
+  .dr-print-modal {
+    width: 100%;
+    height: calc(100dvh - 12px);
+    max-height: calc(100dvh - 12px);
+    border-radius: 22px 22px 0 0;
+  }
+
+  .dr-print-modal-body {
+    padding: 10px 10px 8px;
+  }
+
+  .dr-print-frame {
+    border-radius: 10px;
+  }
+
+  .dr-print-foot {
+    align-items: stretch;
+  }
+
+  .dr-print-foot .dr-modal-foot-actions {
+    width: 100%;
+  }
+
+  .dr-print-foot .dr-modal-foot-actions .dr-button {
+    flex: 1;
+  }
+}
+
+@media (max-width: 460px) {
+  .dr-task-list {
+    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+    gap: 7px;
+  }
+
+  .dr-task-row {
+    gap: 6px;
+    padding: 8px 9px;
+  }
+
+  .dr-task-actions {
+    gap: 4px;
+  }
+
+  .dr-task-actions .dr-result-button {
+    height: 29px;
+    padding: 0 2px;
+    gap: 2px;
+    font-size: 11.2px;
+  }
+
+  .dr-dictation-tools {
+    gap: 5px 6px;
+  }
+
+  .dr-print-button {
+    padding: 4px 8px;
+  }
+}
 `
 
     const ZH = {
@@ -4518,6 +4784,7 @@ window.__ModuleLoader__.load({
       'action.cancel': '取消',
       'action.save': '保存',
       'action.close': '关闭',
+      'action.print': '打印',
       'action.retry': '重试',
       'action.today': '回到今天',
       'action.prevMonth': '上个月',
@@ -4592,6 +4859,28 @@ window.__ModuleLoader__.load({
       'day.taskAriaWrong': '把“{word}”记为又错了',
       'day.wrongAt': '{time}',
       'day.a11yDateNav': '切换查看的日期',
+      'day.print': '打印听写单',
+      'print.title': '打印听写单',
+      'print.subtitle': '预览 {date} 的听写内容，确认后打印。',
+      'print.previewTitle': '听写单打印预览',
+      'print.eyebrow': '每日听写 · 复习清单',
+      'print.heading': '每日听写单',
+      'print.mark': '听',
+      'print.tip': '家长读词，孩子听写。写对的打 ✓，写错的圈出来。',
+      'print.child': '学生',
+      'print.total': '共 {n} 个',
+      'print.enCount': '英语 {n} 个',
+      'print.zhCount': '语文 {n} 个',
+      'print.kickerToday': '今日听写',
+      'print.kickerPlan': '当日听写',
+      'print.enTag': 'EN',
+      'print.zhTag': '汉',
+      'print.footer': '听写记忆本 · 每天进步一点点',
+      'print.action': '打印',
+      'print.hint': '将打开系统打印窗口，建议使用 A4 纸、纵向打印。',
+      'print.failed': '没有打开打印窗口，请重试。',
+      'print.docTitle': '听写单 · {date}',
+      'print.childMissing': '未命名',
       'source.manual': '手动录入',
       'source.ocr': '照片录入',
       'source.reviewWrong': '复习又错',
@@ -4790,6 +5079,7 @@ window.__ModuleLoader__.load({
       'action.cancel': 'Cancel',
       'action.save': 'Save',
       'action.close': 'Close',
+      'action.print': 'Print',
       'action.retry': 'Try again',
       'action.today': 'Today',
       'action.prevMonth': 'Previous month',
@@ -4864,6 +5154,28 @@ window.__ModuleLoader__.load({
       'day.taskAriaWrong': 'Mark “{word}” as wrong again',
       'day.wrongAt': '{time}',
       'day.a11yDateNav': 'Change the day being viewed',
+      'day.print': 'Print sheet',
+      'print.title': 'Print dictation sheet',
+      'print.subtitle': 'Preview the dictation for {date}, then print.',
+      'print.previewTitle': 'Print preview of the dictation sheet',
+      'print.eyebrow': 'DAILY DICTATION · REVIEW LIST',
+      'print.heading': 'Daily Dictation Sheet',
+      'print.mark': 'D',
+      'print.tip': 'Read each word aloud while your child writes it. Tick ✓ for correct; circle any mistakes.',
+      'print.child': 'Student',
+      'print.total': '{n} words',
+      'print.enCount': 'English {n}',
+      'print.zhCount': 'Chinese {n}',
+      'print.kickerToday': 'TODAY’S DICTATION',
+      'print.kickerPlan': 'DICTATION FOR THE DAY',
+      'print.enTag': 'EN',
+      'print.zhTag': 'ZH',
+      'print.footer': 'Dictation Notebook · A little practice, every day',
+      'print.action': 'Print',
+      'print.hint': 'Opens your system print window. A4, portrait orientation works best.',
+      'print.failed': 'Couldn’t open the print window. Please try again.',
+      'print.docTitle': 'Dictation sheet · {date}',
+      'print.childMissing': 'Unnamed',
       'source.manual': 'Typed',
       'source.ocr': 'From photo',
       'source.reviewWrong': 'Wrong on review',
@@ -5078,6 +5390,143 @@ window.__ModuleLoader__.load({
       const date = parseYmd(value)
       return t('date.full', { md: mdLabel(value, t), weekday: t(`weekdayLong.${date.getUTCDay()}`) })
     }
+    function escapeHtmlText(value) {
+      const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
+      return String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => entities[ch])
+    }
+    function buildPrintDocument(t, state, dateStr) {
+      const tasks = []
+      for (const subject of SUBJECTS) {
+        const day = state.subjects[subject].days[dateStr]
+        if (!day) continue
+        const byId = new Map(state.subjects[subject].items.map((item) => [item.id, item]))
+        for (const task of day.tasks) {
+          const item = byId.get(task.id)
+          if (item) tasks.push({ subject, text: item.text })
+        }
+      }
+      const counts = { en: 0, zh: 0 }
+      for (const task of tasks) counts[task.subject] += 1
+      const child = (state.children || []).find((entry) => entry.id === state.activeChildId)
+      const childName = child && child.name ? child.name : t('print.childMissing')
+      const isEnglish = t('action.print') !== '打印'
+      const lang = isEnglish ? 'en' : 'zh-CN'
+      const dateText = fullDateLabel(dateStr, t)
+      const isToday = dateStr === state.today
+      const kicker = isToday ? t('print.kickerToday') : t('print.kickerPlan')
+      const docTitle = t('print.docTitle', { date: dateText })
+      const itemsMarkup = tasks.map((task, index) => {
+        const isEn = task.subject === 'en'
+        const tag = isEn ? t('print.enTag') : t('print.zhTag')
+        return `<div class="sheet-item"><span class="sheet-num">${String(index + 1).padStart(2, '0')}</span><span class="sheet-word">${escapeHtmlText(task.text)}</span><span class="sheet-tag ${isEn ? 'is-en' : 'is-zh'}">${escapeHtmlText(tag)}</span><span class="sheet-check" aria-hidden="true"></span></div>`
+      }).join('')
+      return `<!DOCTYPE html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>${escapeHtmlText(docTitle)}</title>
+<style>
+@page { size: A4 portrait; margin: 13mm 12mm 12mm; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #fff; color: #26353b; font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; font-size: 10.5pt; line-height: 1.45; }
+.sheet { width: 100%; max-width: 190mm; margin: 0 auto; padding: 3mm 0 0; }
+.sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8mm; padding-bottom: 4.2mm; border-bottom: .55mm solid #b14831; }
+.sheet-brand { display: flex; align-items: center; gap: 3.6mm; min-width: 0; }
+.sheet-mark { display: flex; align-items: center; justify-content: center; flex: none; width: 15mm; height: 15mm; border-radius: 4mm; background: linear-gradient(145deg, #345b63, #1d3d45); color: #fffaf1; font-family: "Songti SC", "SimSun", serif; font-size: 22pt; font-weight: 700; }
+.sheet-eyebrow { margin: 0 0 1.2mm; color: #b14831; font-size: 8.2pt; font-weight: 700; letter-spacing: .12em; }
+.sheet-head h1 { margin: 0; font-family: "Songti SC", "SimSun", serif; font-size: 23pt; letter-spacing: .06em; line-height: 1.15; }
+.sheet-meta { flex: none; text-align: right; padding-top: 1mm; }
+.sheet-date { color: #26353b; font-size: 13pt; font-weight: 700; line-height: 1.35; white-space: nowrap; }
+.sheet-kicker { display: inline-block; margin-top: 1.6mm; padding: .65mm 2.4mm; border-radius: 999px; background: #f7e9e2; color: #a6432d; font-size: 8.3pt; font-weight: 700; letter-spacing: .04em; }
+.sheet-bar { display: flex; align-items: center; justify-content: space-between; gap: 5mm; padding: 4mm 0 2.4mm; flex-wrap: wrap; }
+.sheet-student { display: flex; align-items: baseline; gap: 2.2mm; min-width: 0; }
+.sheet-label { color: #6e7d82; font-size: 9pt; }
+.sheet-student strong { min-width: 26mm; padding: 0 1.2mm .8mm; border-bottom: .35mm solid #8a989d; font-size: 13pt; overflow-wrap: anywhere; }
+.sheet-counts { display: flex; flex-wrap: wrap; gap: 2.2mm; color: #39535b; font-size: 9pt; font-weight: 700; }
+.sheet-counts span { padding: .65mm 2.5mm; border: .25mm solid #cbd3d2; border-radius: 999px; background: #f7f9f7; white-space: nowrap; }
+.sheet-tip { margin: 0 0 4mm; padding: 2.5mm 3.2mm; border-left: .8mm solid #2f6483; border-radius: 0 2mm 2mm 0; background: #f3f7f8; color: #3d5660; font-size: 9.6pt; line-height: 1.55; }
+.sheet-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 5.2mm; row-gap: 2.4mm; align-items: stretch; }
+.sheet-item { display: flex; align-items: center; gap: 1.8mm; min-width: 0; min-height: 9.2mm; padding: 1.4mm 0 1.7mm; border-bottom: .25mm solid #d9dfdc; break-inside: avoid; page-break-inside: avoid; }
+.sheet-num { flex: none; width: 5.3mm; color: #95a3a6; font-size: 8pt; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.sheet-word { flex: 1 1 auto; min-width: 0; color: #1f2e34; font-size: 14.2pt; font-weight: 700; line-height: 1.35; letter-spacing: .025em; overflow-wrap: anywhere; }
+.sheet-tag { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 7mm; height: 5mm; padding: 0 1.4mm; border-radius: 1.5mm; font-size: 8pt; font-weight: 700; line-height: 1; }
+.sheet-tag.is-en { background: #e9f1f6; color: #285b78; }
+.sheet-tag.is-zh { background: #f7e9e2; color: #a54a34; }
+.sheet-check { flex: none; width: 4.3mm; height: 4.3mm; margin-left: .5mm; border: .35mm solid #88989d; border-radius: 1.1mm; background: #fff; }
+.sheet-foot { display: flex; justify-content: space-between; gap: 5mm; margin-top: 6mm; padding-top: 2.8mm; border-top: .3mm solid #cfd7d4; color: #77868a; font-size: 8.4pt; break-inside: avoid; }
+@media screen {
+  body { background: #efebe1; padding: 18px 20px; }
+  .sheet { max-width: 190mm; padding: 10mm 9mm 9mm; border-radius: 3mm; background: #fff; box-shadow: 0 8px 22px rgba(47, 54, 48, .14); }
+}
+@media print {
+  body { padding: 0; background: #fff; }
+  .sheet { max-width: none; padding: 0; }
+  .sheet-item { break-inside: avoid; page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header class="sheet-head">
+    <div class="sheet-brand">
+      <div class="sheet-mark" aria-hidden="true">${escapeHtmlText(t('print.mark'))}</div>
+      <div>
+        <p class="sheet-eyebrow">${escapeHtmlText(t('print.eyebrow'))}</p>
+        <h1>${escapeHtmlText(t('print.heading'))}</h1>
+      </div>
+    </div>
+    <div class="sheet-meta">
+      <div class="sheet-date">${escapeHtmlText(dateText)}</div>
+      <span class="sheet-kicker">${escapeHtmlText(kicker)}</span>
+    </div>
+  </header>
+  <div class="sheet-bar">
+    <div class="sheet-student"><span class="sheet-label">${escapeHtmlText(t('print.child'))}</span><strong>${escapeHtmlText(childName)}</strong></div>
+    <div class="sheet-counts">
+      <span>${escapeHtmlText(t('print.total', { n: tasks.length }))}</span>
+      <span>${escapeHtmlText(t('print.enCount', { n: counts.en }))}</span>
+      <span>${escapeHtmlText(t('print.zhCount', { n: counts.zh }))}</span>
+    </div>
+  </div>
+  <p class="sheet-tip">${escapeHtmlText(t('print.tip'))}</p>
+  <div class="sheet-grid">${itemsMarkup}</div>
+  <footer class="sheet-foot"><span>${escapeHtmlText(t('print.footer'))}</span><span>${escapeHtmlText(childName)} · ${escapeHtmlText(dateText)}</span></footer>
+</main>
+</body>
+</html>`
+    }
+    function printHtmlDocument(html) {
+      const frame = document.createElement('iframe')
+      frame.setAttribute('aria-hidden', 'true')
+      frame.tabIndex = -1
+      frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:760px;height:1000px;border:0;opacity:0;pointer-events:none;'
+      document.body.appendChild(frame)
+      let cleaned = false
+      const cleanup = () => {
+        if (cleaned) return
+        cleaned = true
+        if (frame.parentNode) frame.parentNode.removeChild(frame)
+        window.clearTimeout(fallback)
+      }
+      const fallback = window.setTimeout(cleanup, 60000)
+      try {
+        const win = frame.contentWindow
+        const doc = win && win.document
+        if (!win || !doc) throw new Error('Print frame unavailable')
+        win.addEventListener('afterprint', cleanup, { once: true })
+        doc.open()
+        doc.write(html)
+        doc.close()
+        win.focus()
+        win.print()
+      } catch (error) {
+        cleanup()
+        throw error
+      }
+    }
     function monthHeading(value, t) {
       const [y, m] = value.split('-').map(Number)
       return t('calendar.heading', { year: y, month: t(`month.${m}`) })
@@ -5271,6 +5720,10 @@ window.__ModuleLoader__.load({
         ['path', { d: 'M10 3v6l-5 8.5A2 2 0 0 0 6.7 21h10.6a2 2 0 0 0 1.7-3.5L14 9V3' }],
         ['path', { d: 'M8.5 3h7M7.5 15h9' }],
       ],
+      printer: [
+        ['path', { d: 'M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2' }],
+        ['rect', { x: 6, y: 14, width: 12, height: 7, rx: 1 }],
+      ],
     }
 
     function Icon(props) {
@@ -5303,7 +5756,7 @@ window.__ModuleLoader__.load({
     }
 
     function Modal(props) {
-      const { className = '', titleId, onClose, children } = props
+      const { className = '', layerClassName = '', titleId, onClose, children } = props
       const dialogRef = useRef(null)
       const restoreRef = useRef(null)
       const closeRef = useRef(onClose)
@@ -5356,7 +5809,7 @@ window.__ModuleLoader__.load({
         }
       }, [])
       return h('div', {
-        className: 'dr-modal-layer',
+        className: `dr-modal-layer${layerClassName ? ` ${layerClassName}` : ''}`,
         onMouseDown: (event) => { if (event.target === event.currentTarget) closeRef.current && closeRef.current() },
       }, h('div', {
         ref: dialogRef, className: `dr-modal ${className}`.trim(), role: 'dialog', 'aria-modal': 'true',
@@ -5525,7 +5978,7 @@ window.__ModuleLoader__.load({
 
     function DayPanel(props) {
       const {
-        selectedDate, today, state, t, busyTask, onReview, onAdd, onSelect, onViewPhoto,
+        selectedDate, today, state, t, busyTask, onReview, onAdd, onSelect, onViewPhoto, onPrint,
       } = props
       const isToday = selectedDate === today
       const itemsById = useMemo(() => {
@@ -5576,30 +6029,32 @@ window.__ModuleLoader__.load({
         const showNext = isToday && (task.status === 'correct' || task.status === 'wrong')
         const overdue = task.dueKind === 'overdue' && (isPending || isProjected)
         return h('li', { key: `${subject}:${task.id}`, className: `dr-task-row is-${task.status}` },
-          h('span', { className: `dr-task-index is-${task.status}`, 'aria-hidden': 'true' },
-            task.status === 'correct' ? h(Icon, { name: 'check', size: 15, strokeWidth: 2.5 })
-              : task.status === 'wrong' ? h(Icon, { name: 'x', size: 15, strokeWidth: 2.5 })
-                : h('span', null, index + 1)
-          ),
-          h('div', { className: 'dr-task-main' },
-            h('div', { className: 'dr-task-wordline' },
-              h('span', { className: 'dr-task-word' }, item.text),
-              h(SubjectBadge, { subject, t, small: true })
+          h('div', { className: 'dr-task-top' },
+            h('span', { className: `dr-task-index is-${task.status}`, 'aria-hidden': 'true' },
+              task.status === 'correct' ? h(Icon, { name: 'check', size: 14, strokeWidth: 2.5 })
+                : task.status === 'wrong' ? h(Icon, { name: 'x', size: 14, strokeWidth: 2.5 })
+                  : h('span', null, index + 1)
             ),
-            h('div', { className: 'dr-task-meta' },
-              overdue ? h(Pill, { tone: 'overdue', icon: 'rotate' }, t('day.overdueChip')) : null,
-              isPending ? h('span', null, t('day.reviewNo', { n: Math.min(8, Math.max(1, (item.step || 0) + 1)) })) : null,
-              isProjected ? h(Pill, { tone: 'neutral', icon: 'calendar' }, t('day.statusProjected')) : null,
-              isMissed ? h(Pill, { tone: 'missed', icon: 'clock' }, t('day.statusMissed')) : null,
-              task.status === 'correct' ? h(Pill, { tone: 'success', icon: 'check' }, t('day.statusCorrect')) : null,
-              task.status === 'wrong' ? h(Pill, { tone: 'danger', icon: 'x' }, t('day.statusWrong')) : null,
-              showNext && task.status === 'correct' && item.status === 'mastered'
-                ? h('span', { className: 'dr-task-next is-success' }, t('day.correctMastered'))
-                : null,
-              showNext && item.nextPlannedDate
-                ? h('span', { className: `dr-task-next${task.status === 'correct' ? ' is-success' : ' is-danger'}` },
-                    t('day.nextLabel', { date: mdLabel(item.nextPlannedDate, t) }))
-                : null
+            h('div', { className: 'dr-task-main' },
+              h('div', { className: 'dr-task-wordline' },
+                h('span', { className: 'dr-task-word' }, item.text),
+                h(SubjectBadge, { subject, t, small: true })
+              ),
+              h('div', { className: 'dr-task-meta' },
+                overdue ? h(Pill, { tone: 'overdue', icon: 'rotate' }, t('day.overdueChip')) : null,
+                isPending ? h('span', null, t('day.reviewNo', { n: Math.min(8, Math.max(1, (item.step || 0) + 1)) })) : null,
+                isProjected ? h(Pill, { tone: 'neutral', icon: 'calendar' }, t('day.statusProjected')) : null,
+                isMissed ? h(Pill, { tone: 'missed', icon: 'clock' }, t('day.statusMissed')) : null,
+                task.status === 'correct' ? h(Pill, { tone: 'success', icon: 'check' }, t('day.statusCorrect')) : null,
+                task.status === 'wrong' ? h(Pill, { tone: 'danger', icon: 'x' }, t('day.statusWrong')) : null,
+                showNext && task.status === 'correct' && item.status === 'mastered'
+                  ? h('span', { className: 'dr-task-next is-success' }, t('day.correctMastered'))
+                  : null,
+                showNext && item.nextPlannedDate
+                  ? h('span', { className: `dr-task-next${task.status === 'correct' ? ' is-success' : ' is-danger'}` },
+                      t('day.nextLabel', { date: mdLabel(item.nextPlannedDate, t) }))
+                  : null
+              )
             )
           ),
           showActions ? h('div', { className: 'dr-task-actions' },
@@ -5619,7 +6074,8 @@ window.__ModuleLoader__.load({
         )
       }
 
-      return h('section', { className: 'dr-card dr-day', 'aria-label': fullDateLabel(selectedDate, t) },
+      return h(React.Fragment, null,
+        h('section', { className: 'dr-card dr-day dr-wrong-card', 'aria-label': `${wrongTitle} · ${fullDateLabel(selectedDate, t)}` },
         h('div', { className: 'dr-day-head' },
           h('div', { className: 'dr-day-date-nav' },
             h('button', {
@@ -5675,35 +6131,47 @@ window.__ModuleLoader__.load({
               text: t('day.emptyWrongSub'),
             }, isToday ? h('button', { type: 'button', className: 'dr-button dr-button-ghost dr-button-sm', onClick: onAdd },
               h(Icon, { name: 'plus', size: 15 }), h('span', null, t('day.addToday'))) : null)
-          ),
-          h('div', { className: 'dr-day-divider', 'aria-hidden': 'true' }),
-          h('section', { className: 'dr-day-section dr-tasks-section', 'aria-label': tasksTitle },
-            h('div', { className: 'dr-section-head' },
-              h('div', { className: 'dr-section-title' },
-                h('span', { className: 'dr-section-icon is-tasks' }, h(Icon, { name: 'book', size: 16 })),
-                h('h3', null, tasksTitle)
-              ),
-              tasks.length ? h('div', { className: 'dr-task-head-right' },
-                isToday ? h('span', { className: 'dr-progress-label' }, t('day.progress', { done: stats.done, total: tasks.length })) : null,
-                h('span', { className: 'dr-count-pill is-tasks' }, tasks.length)
-              ) : null
-            ),
-            allDoneToday ? h('div', { className: `dr-complete-banner${stats.wrongAgain > 0 ? ' has-wrong' : ''}`, role: 'status' },
-              h('span', { className: 'dr-complete-icon' }, h(Icon, { name: stats.wrongAgain > 0 ? 'alert' : 'check', size: 18, strokeWidth: 2.2 })),
-              h('p', null, stats.wrongAgain > 0 ? t('day.completedWithMistakes') : t('day.allCorrect'))
-            ) : null,
-            tasks.length ? h('ul', { className: 'dr-task-list' }, tasks.map(renderTask))
-              : h(EmptyState, {
-                  icon: 'clock',
-                  title: isToday ? t('day.emptyTasksToday') : t('day.emptyTasks'),
-                  text: isToday ? t('day.emptyTasksSub') : null,
-                }),
-            tasks.length ? h('p', { className: 'dr-day-note' },
-              h(Icon, { name: 'info', size: 13 }),
-              h('span', null, selectedDate > today ? t('day.futureNote') : (selectedDate < today ? t('day.pastNote') : t('day.emptyTasksSub')))
-            ) : null
           )
         )
+      ),
+      h('section', { className: 'dr-card dr-day dr-dictation-card', 'aria-label': `${tasksTitle} · ${fullDateLabel(selectedDate, t)}` },
+        h('div', { className: 'dr-dictation-head' },
+          h('div', { className: 'dr-dictation-heading' },
+            h('span', { className: 'dr-section-icon is-tasks' }, h(Icon, { name: 'book', size: 16 })),
+            h('div', { className: 'dr-dictation-copy' },
+              h('h3', null, tasksTitle),
+              h('p', { className: 'dr-dictation-date' },
+                h('span', null, fullDateLabel(selectedDate, t)),
+                isToday ? h('span', { className: 'dr-today-tag' }, t('common.today')) : null
+              )
+            )
+          ),
+          tasks.length ? h('div', { className: 'dr-task-head-right dr-dictation-tools' },
+            isToday ? h('span', { className: 'dr-progress-label' }, t('day.progress', { done: stats.done, total: tasks.length })) : null,
+            h('span', { className: 'dr-count-pill is-tasks' }, tasks.length),
+            h('button', {
+              type: 'button', className: 'dr-button dr-button-ghost dr-button-sm dr-print-button',
+              onClick: onPrint, title: t('day.print'),
+            }, h(Icon, { name: 'printer', size: 15 }), h('span', null, t('day.print')))
+          ) : null
+        ),
+        h('div', { className: 'dr-day-body dr-dictation-body' },
+          allDoneToday ? h('div', { className: `dr-complete-banner${stats.wrongAgain > 0 ? ' has-wrong' : ''}`, role: 'status' },
+            h('span', { className: 'dr-complete-icon' }, h(Icon, { name: stats.wrongAgain > 0 ? 'alert' : 'check', size: 18, strokeWidth: 2.2 })),
+            h('p', null, stats.wrongAgain > 0 ? t('day.completedWithMistakes') : t('day.allCorrect'))
+          ) : null,
+          tasks.length ? h('ul', { className: 'dr-task-list' }, tasks.map(renderTask))
+            : h(EmptyState, {
+                icon: 'clock',
+                title: isToday ? t('day.emptyTasksToday') : t('day.emptyTasks'),
+                text: isToday ? t('day.emptyTasksSub') : null,
+              }),
+          tasks.length ? h('p', { className: 'dr-day-note' },
+            h(Icon, { name: 'info', size: 13 }),
+            h('span', null, selectedDate > today ? t('day.futureNote') : (selectedDate < today ? t('day.pastNote') : t('day.emptyTasksSub')))
+          ) : null
+        )
+      )
       )
     }
 
@@ -6580,6 +7048,56 @@ window.__ModuleLoader__.load({
       )
     }
 
+    // ---------- Printable dictation sheet ----------
+
+    function PrintDialog(props) {
+      const { state, selectedDate, t, onClose } = props
+      const [error, setError] = useState('')
+      const html = useMemo(() => buildPrintDocument(t, state, selectedDate), [t, state, selectedDate])
+      useEffect(() => { setError('') }, [selectedDate])
+
+      function handlePrint() {
+        setError('')
+        try {
+          printHtmlDocument(html)
+        } catch {
+          setError(t('print.failed'))
+        }
+      }
+
+      return h(Modal, {
+        className: 'dr-print-modal', layerClassName: 'dr-print-layer', titleId: 'dr-print-title', onClose,
+      },
+        h('div', { className: 'dr-modal-head dr-print-modal-head' },
+          h('div', { className: 'dr-modal-heading' },
+            h('span', { className: 'dr-modal-head-icon is-brand' }, h(Icon, { name: 'printer', size: 19 })),
+            h('div', null,
+              h('h2', { id: 'dr-print-title' }, t('print.title')),
+              h('p', null, t('print.subtitle', { date: fullDateLabel(selectedDate, t) }))
+            )
+          ),
+          h('button', {
+            type: 'button', className: 'dr-icon-button', onClick: onClose,
+            'aria-label': t('action.close'), title: t('action.close'),
+          }, h(Icon, { name: 'x', size: 18 }))
+        ),
+        h('div', { className: 'dr-print-modal-body' },
+          h('iframe', { className: 'dr-print-frame', title: t('print.previewTitle'), srcDoc: html }),
+          error ? h('p', { className: 'dr-print-error', role: 'alert' },
+            h(Icon, { name: 'alert', size: 15 }), h('span', null, error)) : null
+        ),
+        h('div', { className: 'dr-modal-foot dr-print-foot' },
+          h('span', { className: 'dr-foot-note' }, h(Icon, { name: 'info', size: 13 }), h('span', null, t('print.hint'))),
+          h('div', { className: 'dr-modal-foot-actions' },
+            h('button', { type: 'button', className: 'dr-button dr-button-ghost', onClick: onClose }, t('action.close')),
+            h('button', {
+              type: 'button', className: 'dr-button dr-button-primary dr-print-action', onClick: handlePrint, 'data-autofocus': 'true',
+            }, h(Icon, { name: 'printer', size: 15 }), h('span', null, t('print.action')))
+          )
+        )
+      )
+    }
+
     // ---------- Children & test space ----------
 
     function ChildrenBar(props) {
@@ -6885,6 +7403,7 @@ window.__ModuleLoader__.load({
       const [showChildren, setShowChildren] = useState(false)
       const [switching, setSwitching] = useState(false)
       const [photo, setPhoto] = useState(null)
+      const [printDate, setPrintDate] = useState('')
       const [busyTask, setBusyTask] = useState(null)
       const [toast, setToast] = useState(null)
 
@@ -6901,7 +7420,7 @@ window.__ModuleLoader__.load({
       selectedDateRef.current = selectedDate
       viewMonthRef.current = viewMonth
       busyTaskRef.current = busyTask
-      modalOpenRef.current = !!(showEntry || showSettings || showChildren || photo)
+      modalOpenRef.current = !!(showEntry || showSettings || showChildren || photo || printDate)
 
       function applyFreshState(next) {
         const prev = stateRef.current
@@ -7036,6 +7555,7 @@ window.__ModuleLoader__.load({
           setShowEntry(false)
           setShowSettings(false)
           setPhoto(null)
+          setPrintDate('')
         }
         if (message) showToast('success', message)
       }
@@ -7185,6 +7705,7 @@ window.__ModuleLoader__.load({
                 h(DayPanel, {
                   selectedDate, today: state.today, state, t, busyTask, onReview: handleReview,
                   onAdd: () => setShowEntry(true), onSelect: selectDate, onViewPhoto: setPhoto,
+                  onPrint: () => setPrintDate(selectedDate),
                 })
               ),
               h('div', { className: 'dr-col-side' },
@@ -7208,6 +7729,9 @@ window.__ModuleLoader__.load({
           onUpdated: handleWorkspaceUpdated,
         }) : null,
         photo ? h(PhotoModal, { upload: photo, t, onClose: () => setPhoto(null) }) : null,
+        printDate ? h(PrintDialog, {
+          state, selectedDate: printDate, t, onClose: () => setPrintDate(''),
+        }) : null,
         h(ToastView, { toast, onDismiss: dismissToast, t })
       )
     }

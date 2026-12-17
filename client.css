@@ -4486,3 +4486,269 @@
     flex-basis: 100%;
   }
 }
+
+/* ---------- Compact dictation cards & printable sheet ---------- */
+
+.dr-dictation-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.dr-dictation-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dr-dictation-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dr-dictation-copy h3 {
+  margin: 0;
+  color: var(--dr-ink);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+
+.dr-dictation-date {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin: 0;
+  color: var(--dr-ink-2);
+  font-size: 11.5px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.dr-dictation-tools {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px 8px;
+}
+
+.dr-print-button {
+  flex: none;
+  min-height: 29px;
+  padding: 4px 9px;
+  font-size: 11.5px;
+  gap: 4px;
+}
+
+.dr-dictation-body {
+  margin-top: 12px;
+}
+
+.dr-task-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  align-items: stretch;
+  gap: 8px;
+}
+
+.dr-task-row {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 7px;
+  min-width: 0;
+  padding: 9px 10px;
+  border-radius: 13px;
+}
+
+.dr-task-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+}
+
+.dr-task-index {
+  width: 26px;
+  height: 26px;
+  font-size: 11.5px;
+}
+
+.dr-task-main {
+  flex: 1 1 auto;
+  gap: 2px;
+}
+
+.dr-task-wordline {
+  gap: 4px 5px;
+}
+
+.dr-task-word {
+  font-size: 15px;
+  line-height: 1.38;
+}
+
+.dr-task-meta {
+  gap: 3px 5px;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.dr-task-meta .dr-pill {
+  padding: 1px 6px;
+  font-size: 10.2px;
+  line-height: 1.5;
+}
+
+.dr-task-next {
+  font-size: 10.8px;
+  line-height: 1.45;
+}
+
+.dr-task-actions {
+  flex: none;
+  width: 100%;
+  margin-left: 0;
+  margin-top: auto;
+  padding-left: 0;
+  gap: 5px;
+}
+
+.dr-task-actions .dr-result-button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 30px;
+  padding: 0 4px;
+  gap: 3px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.dr-task-actions .dr-result-button svg {
+  width: 14px;
+  height: 14px;
+}
+
+.dr-print-modal {
+  width: min(1020px, 100%);
+  height: min(900px, calc(100dvh - 32px));
+  max-height: calc(100dvh - 32px);
+}
+
+.dr-print-modal-head {
+  align-items: center;
+}
+
+.dr-print-modal-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 8px;
+  min-height: 0;
+  padding: 14px 18px 12px;
+  overflow: hidden;
+  background: var(--dr-surface-2);
+}
+
+.dr-print-frame {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  border: 1px solid var(--dr-line);
+  border-radius: 14px;
+  background: #efebe1;
+}
+
+.dr-print-error {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--dr-danger-line);
+  border-radius: 10px;
+  background: var(--dr-danger-bg);
+  color: var(--dr-danger);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.dr-print-foot .dr-foot-note {
+  flex: 1 1 280px;
+}
+
+.dr-print-action {
+  min-height: 36px;
+  padding: 8px 18px;
+}
+
+@media (max-width: 760px) {
+  .dr-print-modal {
+    width: 100%;
+    height: calc(100dvh - 12px);
+    max-height: calc(100dvh - 12px);
+    border-radius: 22px 22px 0 0;
+  }
+
+  .dr-print-modal-body {
+    padding: 10px 10px 8px;
+  }
+
+  .dr-print-frame {
+    border-radius: 10px;
+  }
+
+  .dr-print-foot {
+    align-items: stretch;
+  }
+
+  .dr-print-foot .dr-modal-foot-actions {
+    width: 100%;
+  }
+
+  .dr-print-foot .dr-modal-foot-actions .dr-button {
+    flex: 1;
+  }
+}
+
+@media (max-width: 460px) {
+  .dr-task-list {
+    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+    gap: 7px;
+  }
+
+  .dr-task-row {
+    gap: 6px;
+    padding: 8px 9px;
+  }
+
+  .dr-task-actions {
+    gap: 4px;
+  }
+
+  .dr-task-actions .dr-result-button {
+    height: 29px;
+    padding: 0 2px;
+    gap: 2px;
+    font-size: 11.2px;
+  }
+
+  .dr-dictation-tools {
+    gap: 5px 6px;
+  }
+
+  .dr-print-button {
+    padding: 4px 8px;
+  }
+}
