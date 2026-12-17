@@ -1046,14 +1046,18 @@ window.__ModuleLoader__.load({
 }
 
 .dr-wrong-list {
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  align-items: stretch;
+  gap: 7px;
 }
 
 .dr-wrong-row {
   display: flex;
   align-items: flex-start;
-  gap: 9px;
-  padding: 9px 11px;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 9px;
   border: 1px solid var(--dr-wrong-line);
   border-radius: 12px;
   background: var(--dr-wrong-bg);
@@ -1071,7 +1075,7 @@ window.__ModuleLoader__.load({
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px 7px;
+  gap: 4px 6px;
   min-width: 0;
 }
 
@@ -1079,7 +1083,7 @@ window.__ModuleLoader__.load({
   color: var(--dr-ink);
   font-size: 15px;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
@@ -1101,16 +1105,16 @@ window.__ModuleLoader__.load({
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 3px 6px;
+  gap: 2px 4px;
   color: var(--dr-ink-2);
-  font-size: 11.5px;
-  line-height: 1.5;
+  font-size: 10.8px;
+  line-height: 1.45;
 }
 
 .dr-wrong-time {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   font-variant-numeric: tabular-nums;
 }
 
