@@ -67,7 +67,16 @@ window.__ModuleLoader__.load({
 .dr-app {
   position: relative;
   isolation: isolate;
-  min-height: 100%;
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dr-line-2) transparent;
   padding: 22px clamp(14px, 2.2vw, 32px) 26px;
   color: var(--dr-ink);
   font-family: var(--dr-font);
@@ -1507,7 +1516,7 @@ window.__ModuleLoader__.load({
 .dr-vocab {
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 32px);
+  max-height: calc(100vh - 48px);
   overflow: hidden;
 }
 
