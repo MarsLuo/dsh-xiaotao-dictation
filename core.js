@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { normalizeMeaningZh, normalizePinyinOverride } from './prompts.js'
 
 /**
  * Pure scheduling and state-transition logic for the dictation review plugin.
@@ -495,6 +496,17 @@ export function exportState(state, timeZone) {
   }
 }
 
+// Saved proofreading hints travel with a single child's backup. They never
+// influence scheduling or validation of the original word text.
+function importedPrintPrompts(subject, raw, text) {
+  if (subject === 'zh') {
+    const pinyinOverride = normalizePinyinOverride(raw?.pinyinOverride)
+    return pinyinOverride ? { pinyinOverride } : {}
+  }
+  const meaningZh = normalizeMeaningZh(raw?.meaningZh, text)
+  return meaningZh ? { meaningZh } : {}
+}
+
 export function validateImportedState(raw, timeZone) {
   if (!raw || typeof raw !== 'object') throw new Error('备份文件格式不正确')
   if (!raw.subjects || typeof raw.subjects !== 'object') throw new Error('备份文件缺少词库数据')
@@ -511,12 +523,18 @@ export function validateImportedState(raw, timeZone) {
       const events = Array.isArray(rawItem.events) ? rawItem.events : []
       if (!events.length) continue
       const rebuilt = rebuildItemFromEvents(subject, text, rawItem.createdAt, events, timeZone)
+      Object.assign(rebuilt, importedPrintPrompts(subject, rawItem, rebuilt.text))
       if (seenNorm[subject].has(rebuilt.normalized)) {
         // Merge duplicate words in a legacy/edited backup so the same word
         // cannot end up with two independent schedules.
         const existing = itemsBySubject[subject].find((x) => x.normalized === rebuilt.normalized)
         const mergedEvents = [...existing.events, ...rebuilt.events]
         const merged = rebuildItemFromEvents(subject, existing.text, existing.createdAt, mergedEvents, timeZone)
+        // If a hand-edited backup repeats a word, keep the later proofread
+        // hint, falling back to the earlier one when only that side has it.
+        Object.assign(merged,
+          importedPrintPrompts(subject, existing, merged.text),
+          importedPrintPrompts(subject, rebuilt, merged.text))
         const idx = itemsBySubject[subject].indexOf(existing)
         itemsBySubject[subject][idx] = merged
         eventCount += rebuilt.events.length

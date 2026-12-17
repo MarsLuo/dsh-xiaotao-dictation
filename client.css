@@ -4752,3 +4752,438 @@
     padding: 4px 8px;
   }
 }
+
+/* ---------- Print prompt proofreading workspace ---------- */
+
+.dr-print-modal {
+  width: min(1200px, 100%);
+}
+
+.dr-print-modal-body {
+  gap: 10px;
+  padding: 12px 16px;
+}
+
+.dr-print-workspace {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  flex: 1 1 auto;
+  gap: 14px;
+  min-height: 0;
+}
+
+.dr-print-editor,
+.dr-print-preview {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--dr-line);
+  border-radius: 14px;
+  background: var(--dr-surface);
+}
+
+.dr-print-editor-head {
+  flex: none;
+  padding: 13px 14px 10px;
+  border-bottom: 1px solid var(--dr-line);
+  background: linear-gradient(180deg, var(--dr-surface-2), var(--dr-surface));
+}
+
+.dr-print-editor-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--dr-ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.dr-print-editor-title svg {
+  color: var(--dr-brand);
+}
+
+.dr-print-editor-hint {
+  margin: 4px 0 0;
+  color: var(--dr-ink-2);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.dr-print-status {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 7px;
+  margin: 10px 12px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--dr-line);
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.dr-print-status > svg {
+  flex: none;
+}
+
+.dr-print-status.is-info {
+  border-color: var(--dr-blue-line, var(--dr-line));
+  background: var(--dr-blue-soft);
+  color: var(--dr-blue);
+}
+
+.dr-print-status.is-ok {
+  border-color: var(--dr-success-line);
+  background: var(--dr-success-bg);
+  color: var(--dr-green);
+}
+
+.dr-print-status.is-warn {
+  border-color: var(--dr-amber-line, var(--dr-line));
+  background: var(--dr-amber-soft);
+  color: var(--dr-amber);
+}
+
+.dr-print-status.is-error {
+  border-color: var(--dr-danger-line);
+  background: var(--dr-danger-bg);
+  color: var(--dr-danger);
+}
+
+.dr-print-status-text {
+  flex: 1 1 140px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dr-print-status-action {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.dr-print-status-action:hover {
+  background: var(--dr-surface);
+}
+
+.dr-print-editor-summary {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 6px;
+  padding: 9px 12px 0;
+}
+
+.dr-print-summary-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 23px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.2px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.dr-print-summary-chip.is-missing {
+  background: var(--dr-amber-soft);
+  color: var(--dr-amber);
+}
+
+.dr-print-summary-chip.is-invalid {
+  background: var(--dr-danger-soft);
+  color: var(--dr-danger);
+}
+
+.dr-print-prompt-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 10px 12px 12px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dr-line-2) transparent;
+}
+
+.dr-print-prompt-row {
+  flex: none;
+  padding: 9px 10px 10px;
+  border: 1px solid var(--dr-line);
+  border-radius: 11px;
+  background: var(--dr-surface-2);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.dr-print-prompt-row.has-error {
+  border-color: var(--dr-danger-line);
+  background: var(--dr-danger-bg);
+}
+
+.dr-print-prompt-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 6px;
+  min-width: 0;
+  margin-bottom: 6px;
+}
+
+.dr-print-prompt-index {
+  color: var(--dr-ink-3);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.dr-print-prompt-word {
+  min-width: 0;
+  color: var(--dr-ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.dr-print-origin,
+.dr-print-unsaved {
+  display: inline-flex;
+  align-items: center;
+  min-height: 19px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10.3px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.dr-print-origin.is-auto {
+  background: var(--dr-gray-soft);
+  color: var(--dr-ink-2);
+}
+
+.dr-print-origin.is-custom {
+  background: var(--dr-blue-soft);
+  color: var(--dr-blue);
+}
+
+.dr-print-unsaved {
+  margin-left: auto;
+  background: var(--dr-amber-soft);
+  color: var(--dr-amber);
+}
+
+.dr-print-field-label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--dr-ink-2);
+  font-size: 11.3px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.dr-print-field-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dr-print-input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 35px;
+  padding: 7px 10px;
+  border: 1px solid var(--dr-line-2);
+  border-radius: 9px;
+  outline: none;
+  background: var(--dr-surface);
+  color: var(--dr-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dr-print-input::placeholder {
+  color: var(--dr-ink-3);
+  font-weight: 400;
+  opacity: 0.9;
+}
+
+.dr-print-input:focus {
+  border-color: var(--dr-brand-bright);
+  box-shadow: 0 0 0 3px rgba(222, 103, 77, 0.11);
+}
+
+.dr-print-input:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.dr-print-prompt-row.has-error .dr-print-input {
+  border-color: var(--dr-danger);
+}
+
+.dr-print-prompt-row.has-error .dr-print-input:focus {
+  box-shadow: 0 0 0 3px rgba(177, 63, 52, 0.12);
+}
+
+.dr-print-restore {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 31px;
+  padding: 5px 8px;
+  border: 1px solid var(--dr-line);
+  border-radius: 8px;
+  background: var(--dr-surface);
+  color: var(--dr-ink-2);
+  font-family: inherit;
+  font-size: 11.2px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.dr-print-restore:hover:not(:disabled) {
+  border-color: var(--dr-brand-bright);
+  background: var(--dr-brand-soft);
+  color: var(--dr-brand);
+}
+
+.dr-print-restore:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dr-print-field-issue {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 6px 0 0;
+  color: var(--dr-danger);
+  font-size: 11.3px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.dr-print-field-issue svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.dr-print-preview {
+  background: var(--dr-frame-bg);
+}
+
+.dr-print-preview-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 13px;
+  border-bottom: 1px solid var(--dr-line);
+  background: var(--dr-surface-2);
+  color: var(--dr-ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.dr-print-preview-head svg {
+  color: var(--dr-brand);
+}
+
+.dr-print-preview .dr-print-frame {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: #efebe1;
+}
+
+.dr-print-foot .dr-foot-note {
+  flex: 1 1 230px;
+}
+
+.dr-print-save {
+  min-height: 36px;
+  padding: 8px 14px;
+}
+
+@media (max-width: 920px) {
+  .dr-print-workspace {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--dr-line-2) transparent;
+  }
+
+  .dr-print-editor {
+    flex: none;
+    overflow: visible;
+  }
+
+  .dr-print-prompt-list {
+    flex: none;
+    max-height: 290px;
+  }
+
+  .dr-print-preview {
+    flex: none;
+    height: min(620px, 68vh);
+  }
+}
+
+@media (max-width: 760px) {
+  .dr-print-modal-body {
+    padding: 8px;
+  }
+
+  .dr-print-workspace {
+    gap: 8px;
+  }
+
+  .dr-print-prompt-list {
+    max-height: 250px;
+  }
+
+  .dr-print-preview {
+    height: 480px;
+    border-radius: 10px;
+  }
+
+  .dr-print-foot .dr-print-save,
+  .dr-print-foot .dr-print-action {
+    min-height: 34px;
+    padding: 7px 10px;
+  }
+}

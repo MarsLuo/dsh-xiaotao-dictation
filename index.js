@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import { recognizeImage } from './ocr.js'
 import { UserError } from './store.js'
 import { DictationWorkspace } from './workspace.js'
+import { translateMeanings } from './translate.js'
 
 export const name = 'dictation-review'
 export const inject = ['webServer']
@@ -56,6 +57,14 @@ export function apply(ctx) {
   const ready = () => {
     if (workspace) return workspace
     throw new UserError(`本地词库暂时无法使用：${initError?.message || '初始化失败'}`, 500)
+  }
+
+  const optionalService = (key) => {
+    try {
+      return typeof ctx.get === 'function' ? ctx.get(key) : ctx[key]
+    } catch {
+      return null
+    }
   }
 
   const handler = async (req, res) => {
@@ -159,6 +168,46 @@ export function apply(ctx) {
         return
       }
 
+      // Proofread print prompts are stored on the selected child's items. They
+      // are used only by the print sheet/preview and never change scheduling.
+      if (rel === '/print/prompts' && method === 'PATCH') {
+        const body = await readJson(req, JSON_LIMIT)
+        const updated = db.updatePrintPrompts(body.updates)
+        sendJson(res, 200, { ok: true, updated, state: ws.publicState() })
+        return
+      }
+
+      if (rel === '/print/meanings' && method === 'POST') {
+        const body = await readJson(req, JSON_LIMIT)
+        const onlyIds = Array.isArray(body.ids) ? new Set(body.ids.filter((id) => typeof id === 'string')) : null
+        const items = db.state.subjects.en.items
+          .filter((item) => !item.meaningZh && (!onlyIds || onlyIds.has(item.id)))
+          .map((item) => ({ id: item.id, text: item.text }))
+        if (!items.length) {
+          sendJson(res, 200, { ok: true, requested: 0, updated: [], missing: [], state: ws.publicState() })
+          return
+        }
+        let selection = null
+        try { selection = optionalService('agentDefaultModel')?.currentSelection?.() || null } catch { selection = null }
+        let meanings
+        try {
+          meanings = await translateMeanings(optionalService('llm'), selection, items)
+        } catch (error) {
+          if (error?.name === 'TimeoutError' || error?.name === 'AbortError') {
+            throw new UserError('自动翻译超时，请重试或手动填写中文释义。', 504)
+          }
+          throw new UserError(`自动翻译失败：${String(error?.message || error).slice(0, 300)}`, 502)
+        }
+        if (ws.activeStore() !== db) {
+          throw new UserError('当前使用的孩子已经切换，请重新打开打印预览后再试。', 409)
+        }
+        const updated = db.fillGeneratedMeanings(meanings)
+        const updatedSet = new Set(updated)
+        const missing = items.filter((item) => !updatedSet.has(item.id)).map((item) => item.id)
+        sendJson(res, 200, { ok: true, requested: items.length, updated, missing, state: ws.publicState() })
+        return
+      }
+
       if (rel === '/uploads' && method === 'POST') {
         const body = await readJson(req, UPLOAD_LIMIT)
         const meta = db.saveUpload(body)
@@ -241,7 +290,7 @@ export function apply(ctx) {
       // Known paths with the wrong method get a useful 405; unknown paths stay 404.
       const known = new Set([
         '/state', '/entries', '/review', '/settings', '/uploads', '/backup', '/backup/restore',
-        '/children', '/children/select',
+        '/children', '/children/select', '/print/prompts', '/print/meanings',
       ])
       if (known.has(rel) || uploadMatch || childMatch || childResetMatch) {
         sendJson(res, 405, { error: '不支持这个操作' })

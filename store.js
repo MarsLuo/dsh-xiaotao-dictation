@@ -8,6 +8,9 @@ import {
   sanitizeSettings, simulateSubject, timeInTZ, validateImportedState, validateWordText,
 } from './core.js'
 import { onlineOcrConfig } from './ocr.js'
+import {
+  autoPinyin, checkMeaningZh, checkPinyinOverride, normalizeMeaningZh, normalizePinyinOverride,
+} from './prompts.js'
 
 const IMAGE_TYPES = {
   'image/png': '.png',
@@ -75,7 +78,7 @@ export class DictationStore {
             ...(typeof e.note === 'string' ? { note: e.note.slice(0, 200) } : {}),
           }))
         if (!cleanEvents.length) continue
-        state.subjects[subject].items.push({
+        const item = {
           id: typeof it.id === 'string' ? it.id : randomUUID(),
           subject,
           text: cleanDisplayText(it.text),
@@ -95,7 +98,17 @@ export class DictationStore {
             ? nextDictationDate(it.nextDue)
             : null,
           events: cleanEvents,
-        })
+        }
+        // These two fields are only print prompts, never the word's identity or
+        // review history. Invalid legacy values are ignored safely.
+        if (subject === 'zh') {
+          const pinyinOverride = normalizePinyinOverride(it.pinyinOverride)
+          if (pinyinOverride) item.pinyinOverride = pinyinOverride
+        } else {
+          const meaningZh = normalizeMeaningZh(it.meaningZh, item.text)
+          if (meaningZh) item.meaningZh = meaningZh
+        }
+        state.subjects[subject].items.push(item)
       }
     }
     return state
@@ -211,6 +224,62 @@ export class DictationStore {
     return next
   }
 
+  /**
+   * Save proofread print prompts. Chinese pinyin accepts null to go back to
+   * the automatic pronunciation; English meanings must be non-empty Chinese.
+   * All updates are validated before the first one is written.
+   */
+  updatePrintPrompts(updates) {
+    if (!Array.isArray(updates) || !updates.length) return []
+    const checked = []
+    for (const raw of updates) {
+      if (!raw || typeof raw !== 'object') throw new UserError('打印提示格式不正确')
+      const subject = raw.subject
+      this.assertSubject(subject)
+      const item = this.findItem(subject, raw.id)
+      const field = raw.field
+      if (subject === 'zh' && field !== 'pinyin') throw new UserError('生字只能保存拼音提示')
+      if (subject === 'en' && field !== 'meaning') throw new UserError('英语单词只能保存中文释义提示')
+      if (subject === 'zh') {
+        const res = checkPinyinOverride(raw.value)
+        if (!res.ok) throw new UserError(`“${item.text}”的拼音：${res.message}`)
+        checked.push({ item, subject, value: res.value })
+      } else {
+        const res = checkMeaningZh(raw.value, item.text)
+        if (!res.ok) throw new UserError(`“${item.text}”的中文释义：${res.message}`)
+        checked.push({ item, subject, value: res.value })
+      }
+    }
+    const updated = []
+    for (const { item, subject, value } of checked) {
+      if (subject === 'zh') {
+        if (value === null) delete item.pinyinOverride
+        else item.pinyinOverride = value
+      } else {
+        item.meaningZh = value
+      }
+      updated.push(item.id)
+    }
+    this.save()
+    return updated
+  }
+
+  /** Fill only missing English prompts with already validated meanings. */
+  fillGeneratedMeanings(meanings) {
+    const updated = []
+    for (const item of this.state.subjects.en.items) {
+      if (item.meaningZh) continue
+      const value = meanings instanceof Map ? meanings.get(item.id) : meanings?.[item.id]
+      if (typeof value !== 'string') continue
+      const checked = checkMeaningZh(value, item.text)
+      if (!checked.ok) continue
+      item.meaningZh = checked.value
+      updated.push(item.id)
+    }
+    if (updated.length) this.save()
+    return updated
+  }
+
   getUpload(id) {
     const meta = this.state.uploads.find((u) => u.id === id)
     if (!meta || !meta.storageName) return null
@@ -318,6 +387,15 @@ export class DictationStore {
         const it = structuredClone(item)
         it.tags = itemTags(item, today, this.timeZone, this.state.settings)
         it.nextPlannedDate = schedule[subject].nextPlanned[item.id] || null
+        if (subject === 'zh') {
+          const auto = autoPinyin(item.text)
+          it.printPinyinAuto = auto
+          it.printPinyin = item.pinyinOverride || auto
+          it.printPinyinIsCustom = Boolean(item.pinyinOverride)
+        } else {
+          it.printMeaning = item.meaningZh || ''
+          it.printMeaningMissing = !item.meaningZh
+        }
         return it
       })
     }

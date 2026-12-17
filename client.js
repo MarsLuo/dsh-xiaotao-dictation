@@ -4773,6 +4773,441 @@ window.__ModuleLoader__.load({
     padding: 4px 8px;
   }
 }
+
+/* ---------- Print prompt proofreading workspace ---------- */
+
+.dr-print-modal {
+  width: min(1200px, 100%);
+}
+
+.dr-print-modal-body {
+  gap: 10px;
+  padding: 12px 16px;
+}
+
+.dr-print-workspace {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  flex: 1 1 auto;
+  gap: 14px;
+  min-height: 0;
+}
+
+.dr-print-editor,
+.dr-print-preview {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--dr-line);
+  border-radius: 14px;
+  background: var(--dr-surface);
+}
+
+.dr-print-editor-head {
+  flex: none;
+  padding: 13px 14px 10px;
+  border-bottom: 1px solid var(--dr-line);
+  background: linear-gradient(180deg, var(--dr-surface-2), var(--dr-surface));
+}
+
+.dr-print-editor-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--dr-ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.dr-print-editor-title svg {
+  color: var(--dr-brand);
+}
+
+.dr-print-editor-hint {
+  margin: 4px 0 0;
+  color: var(--dr-ink-2);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.dr-print-status {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 7px;
+  margin: 10px 12px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--dr-line);
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.dr-print-status > svg {
+  flex: none;
+}
+
+.dr-print-status.is-info {
+  border-color: var(--dr-blue-line, var(--dr-line));
+  background: var(--dr-blue-soft);
+  color: var(--dr-blue);
+}
+
+.dr-print-status.is-ok {
+  border-color: var(--dr-success-line);
+  background: var(--dr-success-bg);
+  color: var(--dr-green);
+}
+
+.dr-print-status.is-warn {
+  border-color: var(--dr-amber-line, var(--dr-line));
+  background: var(--dr-amber-soft);
+  color: var(--dr-amber);
+}
+
+.dr-print-status.is-error {
+  border-color: var(--dr-danger-line);
+  background: var(--dr-danger-bg);
+  color: var(--dr-danger);
+}
+
+.dr-print-status-text {
+  flex: 1 1 140px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dr-print-status-action {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.dr-print-status-action:hover {
+  background: var(--dr-surface);
+}
+
+.dr-print-editor-summary {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 6px;
+  padding: 9px 12px 0;
+}
+
+.dr-print-summary-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 23px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.2px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.dr-print-summary-chip.is-missing {
+  background: var(--dr-amber-soft);
+  color: var(--dr-amber);
+}
+
+.dr-print-summary-chip.is-invalid {
+  background: var(--dr-danger-soft);
+  color: var(--dr-danger);
+}
+
+.dr-print-prompt-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 10px 12px 12px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--dr-line-2) transparent;
+}
+
+.dr-print-prompt-row {
+  flex: none;
+  padding: 9px 10px 10px;
+  border: 1px solid var(--dr-line);
+  border-radius: 11px;
+  background: var(--dr-surface-2);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.dr-print-prompt-row.has-error {
+  border-color: var(--dr-danger-line);
+  background: var(--dr-danger-bg);
+}
+
+.dr-print-prompt-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 6px;
+  min-width: 0;
+  margin-bottom: 6px;
+}
+
+.dr-print-prompt-index {
+  color: var(--dr-ink-3);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.dr-print-prompt-word {
+  min-width: 0;
+  color: var(--dr-ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.dr-print-origin,
+.dr-print-unsaved {
+  display: inline-flex;
+  align-items: center;
+  min-height: 19px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10.3px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.dr-print-origin.is-auto {
+  background: var(--dr-gray-soft);
+  color: var(--dr-ink-2);
+}
+
+.dr-print-origin.is-custom {
+  background: var(--dr-blue-soft);
+  color: var(--dr-blue);
+}
+
+.dr-print-unsaved {
+  margin-left: auto;
+  background: var(--dr-amber-soft);
+  color: var(--dr-amber);
+}
+
+.dr-print-field-label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--dr-ink-2);
+  font-size: 11.3px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.dr-print-field-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dr-print-input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 35px;
+  padding: 7px 10px;
+  border: 1px solid var(--dr-line-2);
+  border-radius: 9px;
+  outline: none;
+  background: var(--dr-surface);
+  color: var(--dr-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dr-print-input::placeholder {
+  color: var(--dr-ink-3);
+  font-weight: 400;
+  opacity: 0.9;
+}
+
+.dr-print-input:focus {
+  border-color: var(--dr-brand-bright);
+  box-shadow: 0 0 0 3px rgba(222, 103, 77, 0.11);
+}
+
+.dr-print-input:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.dr-print-prompt-row.has-error .dr-print-input {
+  border-color: var(--dr-danger);
+}
+
+.dr-print-prompt-row.has-error .dr-print-input:focus {
+  box-shadow: 0 0 0 3px rgba(177, 63, 52, 0.12);
+}
+
+.dr-print-restore {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 31px;
+  padding: 5px 8px;
+  border: 1px solid var(--dr-line);
+  border-radius: 8px;
+  background: var(--dr-surface);
+  color: var(--dr-ink-2);
+  font-family: inherit;
+  font-size: 11.2px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.dr-print-restore:hover:not(:disabled) {
+  border-color: var(--dr-brand-bright);
+  background: var(--dr-brand-soft);
+  color: var(--dr-brand);
+}
+
+.dr-print-restore:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dr-print-field-issue {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 6px 0 0;
+  color: var(--dr-danger);
+  font-size: 11.3px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.dr-print-field-issue svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.dr-print-preview {
+  background: var(--dr-frame-bg);
+}
+
+.dr-print-preview-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 13px;
+  border-bottom: 1px solid var(--dr-line);
+  background: var(--dr-surface-2);
+  color: var(--dr-ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.dr-print-preview-head svg {
+  color: var(--dr-brand);
+}
+
+.dr-print-preview .dr-print-frame {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: #efebe1;
+}
+
+.dr-print-foot .dr-foot-note {
+  flex: 1 1 230px;
+}
+
+.dr-print-save {
+  min-height: 36px;
+  padding: 8px 14px;
+}
+
+@media (max-width: 920px) {
+  .dr-print-workspace {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--dr-line-2) transparent;
+  }
+
+  .dr-print-editor {
+    flex: none;
+    overflow: visible;
+  }
+
+  .dr-print-prompt-list {
+    flex: none;
+    max-height: 290px;
+  }
+
+  .dr-print-preview {
+    flex: none;
+    height: min(620px, 68vh);
+  }
+}
+
+@media (max-width: 760px) {
+  .dr-print-modal-body {
+    padding: 8px;
+  }
+
+  .dr-print-workspace {
+    gap: 8px;
+  }
+
+  .dr-print-prompt-list {
+    max-height: 250px;
+  }
+
+  .dr-print-preview {
+    height: 480px;
+    border-radius: 10px;
+  }
+
+  .dr-print-foot .dr-print-save,
+  .dr-print-foot .dr-print-action {
+    min-height: 34px;
+    padding: 7px 10px;
+  }
+}
 `
 
     const ZH = {
@@ -4864,12 +5299,12 @@ window.__ModuleLoader__.load({
       'day.a11yDateNav': '切换查看的日期',
       'day.print': '打印听写单',
       'print.title': '打印听写单',
-      'print.subtitle': '预览 {date} 的听写内容，确认后打印。',
+      'print.subtitle': '校对 {date} 的拼音和中文释义，保存后再打印。',
       'print.previewTitle': '听写单打印预览',
       'print.eyebrow': '每日听写 · 复习清单',
       'print.heading': '每日听写单',
       'print.mark': '听',
-      'print.tip': '家长读词，孩子听写。写对的打 ✓，写错的圈出来。',
+      'print.tip': '家长按提示读：语文读拼音，英语说中文意思；孩子写答案。写对的打 ✓，写错的圈出来。',
       'print.child': '学生',
       'print.total': '共 {n} 个',
       'print.enCount': '英语 {n} 个',
@@ -4879,11 +5314,43 @@ window.__ModuleLoader__.load({
       'print.enTag': 'EN',
       'print.zhTag': '汉',
       'print.footer': '听写记忆本 · 每天进步一点点',
-      'print.action': '打印',
-      'print.hint': '将打开系统打印窗口，建议使用 A4 纸、纵向打印。',
+      'print.action': '保存并打印',
+      'print.saveOnly': '保存校对',
+      'print.saving': '正在保存…',
+      'print.unsavedLabel': '未保存',
+      'print.hint': '打印纸只显示提示和书写横线，不显示原词。校对保存在本机，修改后记得保存。',
       'print.failed': '没有打开打印窗口，请重试。',
       'print.docTitle': '听写单 · {date}',
       'print.childMissing': '未命名',
+      'print.editorTitle': '校对提示',
+      'print.editorHint': '这里只修改打印用的提示，不影响原词、错题记录和复习日期。',
+      'print.editorAria': '打印提示校对列表',
+      'print.pinyinLabel': '拼音提示',
+      'print.meaningLabel': '中文释义',
+      'print.autoLabel': '自动生成',
+      'print.customLabel': '已校对',
+      'print.restoreAuto': '恢复自动拼音',
+      'print.pinyinPlaceholder': '填写带声调的拼音',
+      'print.meaningPlaceholder': '填写简短的中文释义',
+      'print.promptMissingMark': '待填写提示',
+      'print.promptMissing': '请填写这条提示，填写后才能打印。',
+      'print.promptTooLong': '提示最多 160 个字。',
+      'print.promptInvalid': '提示里有无法识别的字符，请删掉再试。',
+      'print.pinyinHan': '拼音里不能出现汉字，请改用带声调的拼音。',
+      'print.meaningLatin': '中文释义里不能出现英文字母，请改用中文提示。',
+      'print.meaningWord': '中文释义不能包含原来的英文单词。',
+      'print.stillMissing': '还差 {n} 条提示，补全后才能打印。',
+      'print.invalidCount': '有 {n} 条提示需要修正。',
+      'print.fixDirty': '请先修正标出的提示再保存。',
+      'print.fixBeforePrint': '请先修正标出的提示，并等自动翻译完成后再打印。',
+      'print.translating': '正在通过 AI 自动翻译 {n} 条缺失的释义…',
+      'print.autoFilled': '已自动补全 {n} 条中文释义，请核对后再打印。',
+      'print.autoFailed': '自动翻译没有完成，可重试，也可以直接在左侧手动填写。',
+      'print.retryMissing': '重试未填项',
+      'print.saved': '已保存 {n} 项校对。',
+      'print.savedPlain': '校对已保存。',
+      'print.saveFailed': '保存校对失败，请重试。',
+      'print.statusReady': '所有提示都已备好，可以保存并打印。',
       'source.manual': '手动录入',
       'source.ocr': '照片录入',
       'source.reviewWrong': '复习又错',
@@ -5162,12 +5629,12 @@ window.__ModuleLoader__.load({
       'day.a11yDateNav': 'Change the day being viewed',
       'day.print': 'Print sheet',
       'print.title': 'Print dictation sheet',
-      'print.subtitle': 'Preview the dictation for {date}, then print.',
+      'print.subtitle': 'Check the pinyin and Chinese meanings for {date}, save, then print.',
       'print.previewTitle': 'Print preview of the dictation sheet',
       'print.eyebrow': 'DAILY DICTATION · REVIEW LIST',
       'print.heading': 'Daily Dictation Sheet',
       'print.mark': 'D',
-      'print.tip': 'Read each word aloud while your child writes it. Tick ✓ for correct; circle any mistakes.',
+      'print.tip': 'Read each prompt aloud: pinyin for Chinese, the Chinese meaning for English. Your child writes the answer. Tick ✓ for correct; circle any mistakes.',
       'print.child': 'Student',
       'print.total': '{n} words',
       'print.enCount': 'English {n}',
@@ -5177,11 +5644,43 @@ window.__ModuleLoader__.load({
       'print.enTag': 'EN',
       'print.zhTag': 'ZH',
       'print.footer': 'Dictation Notebook · A little practice, every day',
-      'print.action': 'Print',
-      'print.hint': 'Opens your system print window. A4, portrait orientation works best.',
+      'print.action': 'Save & print',
+      'print.saveOnly': 'Save prompts',
+      'print.saving': 'Saving…',
+      'print.unsavedLabel': 'Unsaved',
+      'print.hint': 'The printed sheet shows only prompts and writing lines, never the original words. Proofreading is saved on this device.',
       'print.failed': 'Couldn’t open the print window. Please try again.',
       'print.docTitle': 'Dictation sheet · {date}',
       'print.childMissing': 'Unnamed',
+      'print.editorTitle': 'Check the prompts',
+      'print.editorHint': 'These prompts are for printing only. They do not change the original words, mistakes, or review dates.',
+      'print.editorAria': 'Print prompt proofreading list',
+      'print.pinyinLabel': 'Pinyin prompt',
+      'print.meaningLabel': 'Chinese meaning',
+      'print.autoLabel': 'Auto',
+      'print.customLabel': 'Checked',
+      'print.restoreAuto': 'Restore automatic pinyin',
+      'print.pinyinPlaceholder': 'Enter pinyin with tone marks',
+      'print.meaningPlaceholder': 'Enter a short Chinese meaning',
+      'print.promptMissingMark': 'Prompt needed',
+      'print.promptMissing': 'Fill in this prompt before printing.',
+      'print.promptTooLong': 'Keep prompts to 160 characters or fewer.',
+      'print.promptInvalid': 'This prompt contains unsupported characters. Remove them and try again.',
+      'print.pinyinHan': 'Pinyin cannot contain Chinese characters. Use pinyin with tone marks.',
+      'print.meaningLatin': 'The Chinese meaning cannot contain English letters. Use a Chinese prompt.',
+      'print.meaningWord': 'The Chinese meaning cannot contain the original English word.',
+      'print.stillMissing': 'Prompts still needed: {n}. Fill them in before printing.',
+      'print.invalidCount': 'Fix the highlighted prompts ({n}) before printing.',
+      'print.fixDirty': 'Fix the highlighted prompts before saving.',
+      'print.fixBeforePrint': 'Fix the highlighted prompts and wait for automatic translation before printing.',
+      'print.translating': 'Using AI to translate {n} missing meaning(s)…',
+      'print.autoFilled': 'Auto-filled {n} Chinese meaning(s). Please check them before printing.',
+      'print.autoFailed': 'Automatic translation didn’t finish. Try again, or type the prompts manually on the left.',
+      'print.retryMissing': 'Retry missing translations',
+      'print.saved': 'Saved {n} prompt edit(s).',
+      'print.savedPlain': 'Proofreading saved.',
+      'print.saveFailed': 'Couldn’t save the proofreading. Please try again.',
+      'print.statusReady': 'All prompts are ready. You can save and print.',
       'source.manual': 'Typed',
       'source.ocr': 'From photo',
       'source.reviewWrong': 'Wrong on review',
@@ -5396,21 +5895,56 @@ window.__ModuleLoader__.load({
       const date = parseYmd(value)
       return t('date.full', { md: mdLabel(value, t), weekday: t(`weekdayLong.${date.getUTCDay()}`) })
     }
+    function normalizePrintPromptValue(value) {
+      return String(value == null ? '' : value).normalize('NFKC')
+        .replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').replace(/\s+/g, ' ').trim()
+    }
+    function printPromptIssue(subject, value, word) {
+      const normalized = normalizePrintPromptValue(value)
+      if (!normalized) return 'missing'
+      if (Array.from(normalized).length > 160) return 'length'
+      if (/[\u0000-\u001f\u007f]/.test(normalized)) return 'invalid'
+      if (subject === 'zh') {
+        if (/\p{Script=Han}/u.test(normalized)) return 'pinyinHan'
+        return ''
+      }
+      if (/[A-Za-z]/.test(normalized)) return 'meaningLatin'
+      if (word) {
+        const escaped = String(word).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        if (new RegExp(`(^|[^A-Za-z])${escaped}(?=$|[^A-Za-z])`, 'i').test(normalized)) return 'meaningWord'
+      }
+      return ''
+    }
+    function printPromptIssueText(code, t) {
+      const key = {
+        missing: 'print.promptMissing', length: 'print.promptTooLong', invalid: 'print.promptInvalid',
+        pinyinHan: 'print.pinyinHan', meaningLatin: 'print.meaningLatin', meaningWord: 'print.meaningWord',
+      }[code]
+      return key ? t(key) : ''
+    }
+    function printTasksForDate(state, dateStr) {
+      const tasks = []
+      for (const subject of SUBJECTS) {
+        const day = state.subjects[subject] && state.subjects[subject].days[dateStr]
+        if (!day || !Array.isArray(day.tasks)) continue
+        const byId = new Map((state.subjects[subject].items || []).map((item) => [item.id, item]))
+        for (const task of day.tasks) {
+          const item = byId.get(task.id)
+          if (item) tasks.push({ subject, item, text: item.text })
+        }
+      }
+      return tasks
+    }
+    function printPromptValue(task) {
+      if (task.subject === 'en') return task.item.printMeaning || ''
+      return task.item.printPinyin || task.item.printPinyinAuto || ''
+    }
     function escapeHtmlText(value) {
       const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
       return String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => entities[ch])
     }
-    function buildPrintDocument(t, state, dateStr) {
-      const tasks = []
-      for (const subject of SUBJECTS) {
-        const day = state.subjects[subject].days[dateStr]
-        if (!day) continue
-        const byId = new Map(state.subjects[subject].items.map((item) => [item.id, item]))
-        for (const task of day.tasks) {
-          const item = byId.get(task.id)
-          if (item) tasks.push({ subject, text: item.text })
-        }
-      }
+    function buildPrintDocument(t, state, dateStr, promptOverrides) {
+      const tasks = printTasksForDate(state, dateStr)
       const counts = { en: 0, zh: 0 }
       for (const task of tasks) counts[task.subject] += 1
       const child = (state.children || []).find((entry) => entry.id === state.activeChildId)
@@ -5424,7 +5958,14 @@ window.__ModuleLoader__.load({
       const itemsMarkup = tasks.map((task, index) => {
         const isEn = task.subject === 'en'
         const tag = isEn ? t('print.enTag') : t('print.zhTag')
-        return `<div class="sheet-item"><span class="sheet-num">${String(index + 1).padStart(2, '0')}</span><span class="sheet-word">${escapeHtmlText(task.text)}</span><span class="sheet-tag ${isEn ? 'is-en' : 'is-zh'}">${escapeHtmlText(tag)}</span><span class="sheet-check" aria-hidden="true"></span></div>`
+        const promptKey = `${task.subject}:${task.item.id}`
+        const raw = promptOverrides && promptOverrides.has(promptKey)
+          ? promptOverrides.get(promptKey)
+          : (isEn ? task.item.printMeaning : (task.item.printPinyin || task.item.printPinyinAuto))
+        const prompt = raw
+          ? `<span class="sheet-prompt ${isEn ? 'is-meaning' : 'is-pinyin'}">${escapeHtmlText(raw)}</span>`
+          : `<span class="sheet-prompt sheet-missing">${escapeHtmlText(t('print.promptMissingMark'))}</span>`
+        return `<div class="sheet-item"><span class="sheet-num">${String(index + 1).padStart(2, '0')}</span><div class="sheet-answer"><div class="sheet-answer-head"><span class="sheet-tag ${isEn ? 'is-en' : 'is-zh'}">${escapeHtmlText(tag)}</span>${prompt}</div><span class="sheet-line" aria-hidden="true"></span></div><span class="sheet-check" aria-hidden="true"></span></div>`
       }).join('')
       return `<!DOCTYPE html>
 <html lang="${lang}">
@@ -5454,14 +5995,19 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "Microsoft YaHe
 .sheet-counts { display: flex; flex-wrap: wrap; gap: 2.2mm; color: #39535b; font-size: 9pt; font-weight: 700; }
 .sheet-counts span { padding: .65mm 2.5mm; border: .25mm solid #cbd3d2; border-radius: 999px; background: #f7f9f7; white-space: nowrap; }
 .sheet-tip { margin: 0 0 4mm; padding: 2.5mm 3.2mm; border-left: .8mm solid #2f6483; border-radius: 0 2mm 2mm 0; background: #f3f7f8; color: #3d5660; font-size: 9.6pt; line-height: 1.55; }
-.sheet-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 5.2mm; row-gap: 2.4mm; align-items: stretch; }
-.sheet-item { display: flex; align-items: center; gap: 1.8mm; min-width: 0; min-height: 9.2mm; padding: 1.4mm 0 1.7mm; border-bottom: .25mm solid #d9dfdc; break-inside: avoid; page-break-inside: avoid; }
-.sheet-num { flex: none; width: 5.3mm; color: #95a3a6; font-size: 8pt; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
-.sheet-word { flex: 1 1 auto; min-width: 0; color: #1f2e34; font-size: 14.2pt; font-weight: 700; line-height: 1.35; letter-spacing: .025em; overflow-wrap: anywhere; }
-.sheet-tag { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 7mm; height: 5mm; padding: 0 1.4mm; border-radius: 1.5mm; font-size: 8pt; font-weight: 700; line-height: 1; }
+.sheet-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 5.2mm; row-gap: 1.6mm; align-items: stretch; }
+.sheet-item { display: flex; align-items: flex-start; gap: 1.5mm; min-width: 0; min-height: 18mm; padding: 1.8mm 0 2mm; border-bottom: .25mm solid #d9dfdc; break-inside: avoid; page-break-inside: avoid; }
+.sheet-num { flex: none; width: 5.3mm; padding-top: .55mm; color: #95a3a6; font-size: 8pt; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.sheet-answer { flex: 1 1 auto; min-width: 0; }
+.sheet-answer-head { display: flex; align-items: flex-start; gap: 1.3mm; min-width: 0; }
+.sheet-prompt { flex: 1 1 auto; min-width: 0; color: #1f2e34; font-size: 12.2pt; font-weight: 700; line-height: 1.4; letter-spacing: .025em; overflow-wrap: anywhere; }
+.sheet-prompt.is-meaning { font-size: 11.3pt; font-weight: 600; letter-spacing: .01em; }
+.sheet-missing { color: #a6432d; font-size: 9.6pt; font-weight: 600; }
+.sheet-line { display: block; height: 5.3mm; margin-top: 1.6mm; border-bottom: .3mm solid #9aa9aa; }
+.sheet-tag { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 5.7mm; height: 4.4mm; margin-top: .45mm; padding: 0 1.15mm; border-radius: 1.3mm; font-size: 7.3pt; font-weight: 700; line-height: 1; }
 .sheet-tag.is-en { background: #e9f1f6; color: #285b78; }
 .sheet-tag.is-zh { background: #f7e9e2; color: #a54a34; }
-.sheet-check { flex: none; width: 4.3mm; height: 4.3mm; margin-left: .5mm; border: .35mm solid #88989d; border-radius: 1.1mm; background: #fff; }
+.sheet-check { flex: none; width: 4.1mm; height: 4.1mm; margin-top: 1mm; border: .35mm solid #88989d; border-radius: 1.1mm; background: #fff; }
 .sheet-foot { display: flex; justify-content: space-between; gap: 5mm; margin-top: 6mm; padding-top: 2.8mm; border-top: .3mm solid #cfd7d4; color: #77868a; font-size: 8.4pt; break-inside: avoid; }
 @media screen {
   body { background: #efebe1; padding: 18px 20px; }
@@ -7058,22 +7604,165 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "Microsoft YaHe
     // ---------- Printable dictation sheet ----------
 
     function PrintDialog(props) {
-      const { state, selectedDate, t, onClose } = props
+      const { state, selectedDate, t, onClose, onStateUpdated } = props
+      const [edited, setEdited] = useState({})
       const [error, setError] = useState('')
-      const html = useMemo(() => buildPrintDocument(t, state, selectedDate), [t, state, selectedDate])
-      useEffect(() => { setError('') }, [selectedDate])
+      const [notice, setNotice] = useState('')
+      const [autoError, setAutoError] = useState('')
+      const [translating, setTranslating] = useState(false)
+      const [translatingCount, setTranslatingCount] = useState(0)
+      const [saving, setSaving] = useState(false)
+      const autoAttemptedRef = useRef(false)
+      const aliveRef = useRef(true)
+      const tasks = printTasksForDate(state, selectedDate)
+      const rows = tasks.map((task) => {
+        const key = `${task.subject}:${task.item.id}`
+        const hasEdited = Object.prototype.hasOwnProperty.call(edited, key)
+        const editEntry = hasEdited ? edited[key] : undefined
+        const serverValue = printPromptValue(task)
+        const value = editEntry === null ? (task.item.printPinyinAuto || '') : (hasEdited ? String(editEntry) : serverValue)
+        const dirty = hasEdited && (editEntry === null ? Boolean(task.item.printPinyinIsCustom) : editEntry !== serverValue)
+        const usingAuto = task.subject === 'zh' && (editEntry === null || (!dirty && !task.item.printPinyinIsCustom))
+        const issue = printPromptIssue(task.subject, value, task.text)
+        return { ...task, key, editEntry, value, dirty, usingAuto, issue }
+      })
+      const dirtyRows = rows.filter((row) => row.dirty)
+      const unresolvedRows = rows.filter((row) => row.issue)
+      const invalidDirtyRows = dirtyRows.filter((row) => row.issue)
+      const missingCount = rows.filter((row) => row.issue === 'missing').length
+      const invalidCount = unresolvedRows.length - missingCount
+      const missingEnIds = tasks
+        .filter((task) => task.subject === 'en' && !task.item.printMeaning)
+        .map((task) => task.item.id)
+      const html = useMemo(() => buildPrintDocument(t, state, selectedDate, new Map(rows.map((row) => [row.key, row.value]))),
+        [t, state, selectedDate, edited])
+      const canSave = dirtyRows.length > 0 && invalidDirtyRows.length === 0 && !saving && !translating
+      const canPrint = unresolvedRows.length === 0 && !saving && !translating
 
-      function handlePrint() {
+      useEffect(() => {
+        aliveRef.current = true
+        return () => { aliveRef.current = false }
+      }, [])
+      useEffect(() => { setError('') }, [selectedDate])
+      useEffect(() => {
+        if (autoAttemptedRef.current) return
+        autoAttemptedRef.current = true
+        const ids = tasks
+          .filter((task) => task.subject === 'en' && !task.item.printMeaning)
+          .map((task) => task.item.id)
+        if (ids.length) translateMissing(ids)
+      }, [])
+
+      async function translateMissing(ids) {
+        if (!ids.length || translating) return
         setError('')
+        setNotice('')
+        setAutoError('')
+        setTranslating(true)
+        setTranslatingCount(ids.length)
         try {
-          printHtmlDocument(html)
-        } catch {
-          setError(t('print.failed'))
+          const data = await apiFetch(`${API}/print/meanings`, {
+            method: 'POST', childId: state.activeChildId, body: JSON.stringify({ ids }),
+          })
+          if (onStateUpdated && data && data.state) onStateUpdated(data.state)
+          if (!aliveRef.current) return
+          const updatedCount = Array.isArray(data.updated) ? data.updated.length : 0
+          const remainingCount = Array.isArray(data.missing) ? data.missing.length : 0
+          if (updatedCount > 0) setNotice(t('print.autoFilled', { n: updatedCount }))
+          if (remainingCount > 0) setAutoError(t('print.autoFailed'))
+        } catch (err) {
+          if (aliveRef.current) setAutoError((err && err.message) || t('print.autoFailed'))
+        } finally {
+          if (aliveRef.current) {
+            setTranslating(false)
+            setTranslatingCount(0)
+          }
         }
       }
 
+      function requestClose() {
+        if (!saving) onClose()
+      }
+      function changeValue(row, value) {
+        setError('')
+        setNotice('')
+        setEdited((previous) => {
+          const next = { ...previous }
+          if (value === printPromptValue(row)) delete next[row.key]
+          else next[row.key] = value
+          return next
+        })
+      }
+      function restoreAuto(row) {
+        if (!row || row.subject !== 'zh' || row.usingAuto) return
+        setError('')
+        setNotice('')
+        setEdited((previous) => ({ ...previous, [row.key]: null }))
+      }
+
+      async function handleSave(printAfter) {
+        if (saving) return
+        setError('')
+        setNotice('')
+        if (printAfter && translating) {
+          setError(t('print.fixBeforePrint'))
+          return
+        }
+        if (invalidDirtyRows.length > 0) {
+          setError(t(printAfter ? 'print.fixBeforePrint' : 'print.fixDirty'))
+          return
+        }
+        if (printAfter && unresolvedRows.length > 0) {
+          setError(t('print.fixBeforePrint'))
+          return
+        }
+        if (!dirtyRows.length) {
+          if (!printAfter) return
+          try {
+            printHtmlDocument(buildPrintDocument(t, state, selectedDate))
+          } catch {
+            setError(t('print.failed'))
+          }
+          return
+        }
+        const savedKeys = dirtyRows.map((row) => row.key)
+        const updates = dirtyRows.map((row) => ({
+          subject: row.subject,
+          id: row.item.id,
+          field: row.subject === 'en' ? 'meaning' : 'pinyin',
+          value: row.subject === 'zh' && row.editEntry === null ? null : row.value,
+        }))
+        setSaving(true)
+        try {
+          const data = await apiFetch(`${API}/print/prompts`, {
+            method: 'PATCH', childId: state.activeChildId, body: JSON.stringify({ updates }),
+          })
+          if (onStateUpdated && data && data.state) onStateUpdated(data.state)
+          if (aliveRef.current) {
+            setEdited((previous) => {
+              const next = { ...previous }
+              for (const key of savedKeys) delete next[key]
+              return next
+            })
+            setNotice(t('print.saved', { n: dirtyRows.length }))
+          }
+          if (printAfter) {
+            try {
+              printHtmlDocument(buildPrintDocument(t, data.state, selectedDate))
+            } catch {
+              if (aliveRef.current) setError(t('print.failed'))
+            }
+          }
+        } catch (err) {
+          if (aliveRef.current) setError((err && err.message) || t('print.saveFailed'))
+        } finally {
+          if (aliveRef.current) setSaving(false)
+        }
+      }
+
+      const showAutoError = Boolean(autoError) && missingEnIds.length > 0 && !translating
       return h(Modal, {
-        className: 'dr-print-modal', layerClassName: 'dr-print-layer', titleId: 'dr-print-title', onClose,
+        className: 'dr-print-modal', layerClassName: 'dr-print-layer', titleId: 'dr-print-title', onClose: requestClose,
       },
         h('div', { className: 'dr-modal-head dr-print-modal-head' },
           h('div', { className: 'dr-modal-heading' },
@@ -7084,22 +7773,96 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "Microsoft YaHe
             )
           ),
           h('button', {
-            type: 'button', className: 'dr-icon-button', onClick: onClose,
+            type: 'button', className: 'dr-icon-button', onClick: requestClose, disabled: saving,
             'aria-label': t('action.close'), title: t('action.close'),
           }, h(Icon, { name: 'x', size: 18 }))
         ),
         h('div', { className: 'dr-print-modal-body' },
-          h('iframe', { className: 'dr-print-frame', title: t('print.previewTitle'), srcDoc: html }),
-          error ? h('p', { className: 'dr-print-error', role: 'alert' },
-            h(Icon, { name: 'alert', size: 15 }), h('span', null, error)) : null
+          h('div', { className: 'dr-print-workspace' },
+            h('aside', { className: 'dr-print-editor', 'aria-label': t('print.editorAria') },
+              h('div', { className: 'dr-print-editor-head' },
+                h('h3', { className: 'dr-print-editor-title' }, h(Icon, { name: 'pen', size: 15 }), h('span', null, t('print.editorTitle'))),
+                h('p', { className: 'dr-print-editor-hint' }, t('print.editorHint'))
+              ),
+              translating ? h('div', { className: 'dr-print-status is-info', role: 'status' },
+                h(Spinner, { small: true }), h('span', { className: 'dr-print-status-text' }, t('print.translating', { n: translatingCount }))
+              ) : null,
+              notice ? h('div', { className: 'dr-print-status is-ok', role: 'status' },
+                h(Icon, { name: 'check', size: 14 }), h('span', { className: 'dr-print-status-text' }, notice)
+              ) : null,
+              showAutoError ? h('div', { className: 'dr-print-status is-warn', role: 'alert' },
+                h(Icon, { name: 'alert', size: 14 }),
+                h('span', { className: 'dr-print-status-text' }, autoError || t('print.autoFailed')),
+                h('button', {
+                  type: 'button', className: 'dr-print-status-action',
+                  onClick: () => translateMissing(missingEnIds),
+                }, h(Icon, { name: 'rotate', size: 12 }), h('span', null, t('print.retryMissing')))
+              ) : null,
+              error ? h('div', { className: 'dr-print-status is-error', role: 'alert' },
+                h(Icon, { name: 'alert', size: 14 }), h('span', { className: 'dr-print-status-text' }, error)
+              ) : null,
+              (missingCount > 0 || invalidCount > 0) ? h('div', { className: 'dr-print-editor-summary', role: 'status' },
+                missingCount > 0 ? h('span', { className: 'dr-print-summary-chip is-missing' }, t('print.stillMissing', { n: missingCount })) : null,
+                invalidCount > 0 ? h('span', { className: 'dr-print-summary-chip is-invalid' }, t('print.invalidCount', { n: invalidCount })) : null
+              ) : null,
+              h('div', { className: 'dr-print-prompt-list' },
+                rows.map((row, index) => {
+                  const inputId = `dr-print-prompt-${index}`
+                  const pendingAuto = translating && row.subject === 'en' && !row.item.printMeaning && !row.dirty
+                  const issue = pendingAuto ? '' : row.issue
+                  const rowClass = `dr-print-prompt-row${issue ? ' has-error' : ''}${row.subject === 'zh' && row.usingAuto ? ' is-auto' : ''}`
+                  return h('div', { key: row.key, className: rowClass },
+                    h('div', { className: 'dr-print-prompt-head' },
+                      h('span', { className: 'dr-print-prompt-index' }, String(index + 1).padStart(2, '0')),
+                      h(SubjectBadge, { subject: row.subject, t, small: true }),
+                      h('span', { className: 'dr-print-prompt-word' }, row.text),
+                      row.subject === 'zh'
+                        ? h('span', { className: `dr-print-origin${row.usingAuto ? ' is-auto' : ' is-custom'}` },
+                          row.usingAuto ? t('print.autoLabel') : t('print.customLabel'))
+                        : null,
+                      row.dirty ? h('span', { className: 'dr-print-unsaved' }, t('print.unsavedLabel')) : null
+                    ),
+                    h('label', { className: 'dr-print-field-label', htmlFor: inputId },
+                      row.subject === 'en' ? t('print.meaningLabel') : t('print.pinyinLabel')),
+                    h('div', { className: 'dr-print-field-row' },
+                      h('input', {
+                        id: inputId, className: 'dr-print-input', type: 'text', value: row.value,
+                        placeholder: row.subject === 'en' ? t('print.meaningPlaceholder') : t('print.pinyinPlaceholder'),
+                        autoComplete: 'off', spellCheck: false, disabled: saving,
+                        onChange: (event) => changeValue(row, event.target.value),
+                        'aria-invalid': issue ? 'true' : undefined,
+                        'aria-describedby': issue ? `dr-print-issue-${index}` : undefined,
+                      }),
+                      row.subject === 'zh' ? h('button', {
+                        type: 'button', className: 'dr-print-restore', title: t('print.restoreAuto'),
+                        onClick: () => restoreAuto(row), disabled: saving || translating || row.usingAuto,
+                      }, h(Icon, { name: 'rotate', size: 12 }), h('span', null, t('print.restoreAuto'))) : null
+                    ),
+                    issue ? h('p', { id: `dr-print-issue-${index}`, className: 'dr-print-field-issue', role: 'alert' },
+                      h(Icon, { name: 'alert', size: 12 }), h('span', null, printPromptIssueText(issue, t))
+                    ) : null
+                  )
+                })
+              )
+            ),
+            h('section', { className: 'dr-print-preview', 'aria-label': t('print.previewTitle') },
+              h('div', { className: 'dr-print-preview-head' },
+                h(Icon, { name: 'printer', size: 14 }), h('span', null, t('print.previewTitle'))
+              ),
+              h('iframe', { className: 'dr-print-frame', title: t('print.previewTitle'), srcDoc: html })
+            )
+          )
         ),
         h('div', { className: 'dr-modal-foot dr-print-foot' },
           h('span', { className: 'dr-foot-note' }, h(Icon, { name: 'info', size: 13 }), h('span', null, t('print.hint'))),
           h('div', { className: 'dr-modal-foot-actions' },
-            h('button', { type: 'button', className: 'dr-button dr-button-ghost', onClick: onClose }, t('action.close')),
+            h('button', { type: 'button', className: 'dr-button dr-button-ghost', onClick: requestClose, disabled: saving }, t('action.close')),
             h('button', {
-              type: 'button', className: 'dr-button dr-button-primary dr-print-action', onClick: handlePrint, 'data-autofocus': 'true',
-            }, h(Icon, { name: 'printer', size: 15 }), h('span', null, t('print.action')))
+              type: 'button', className: 'dr-button dr-button-ghost dr-print-save', onClick: () => handleSave(false), disabled: !canSave,
+            }, saving ? h(Spinner, { small: true }) : h(Icon, { name: 'check', size: 15 }), h('span', null, saving ? t('print.saving') : t('print.saveOnly'))),
+            h('button', {
+              type: 'button', className: 'dr-button dr-button-primary dr-print-action', onClick: () => handleSave(true), disabled: !canPrint, 'data-autofocus': 'true',
+            }, saving ? h(Spinner, { small: true }) : h(Icon, { name: 'printer', size: 15 }), h('span', null, t('print.action')))
           )
         )
       )
@@ -7738,6 +8501,9 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "Microsoft YaHe
         photo ? h(PhotoModal, { upload: photo, t, onClose: () => setPhoto(null) }) : null,
         printDate ? h(PrintDialog, {
           state, selectedDate: printDate, t, onClose: () => setPrintDate(''),
+          onStateUpdated: (next) => {
+            if (next && stateRef.current && next.activeChildId === stateRef.current.activeChildId) applyFreshState(next)
+          },
         }) : null,
         h(ToastView, { toast, onDismiss: dismissToast, t })
       )

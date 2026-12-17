@@ -1,6 +1,6 @@
 {
   "name": "dsh-dictation-review",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "description": "听写记忆本：用间隔复习帮助小学生巩固听写错词，数据只保存在本机。",
@@ -15,6 +15,8 @@
     "client.js",
     "core.js",
     "store.js",
+    "prompts.js",
+    "translate.js",
     "workspace.js",
     "ocr.js",
     "ocr-win.ps1",
@@ -32,5 +34,8 @@
       "immediately": true,
       "inject": []
     }
+  },
+  "dependencies": {
+    "pinyin-pro": "3.29.5"
   }
 }
