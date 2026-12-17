@@ -4834,9 +4834,12 @@ window.__ModuleLoader__.load({
       'day.emptyWrongSub': '听写结束后，把错的字词拍下来或手动输入，就会出现在这里。',
       'day.addToday': '录入今天的错词',
       'day.emptyTasksToday': '今天没有到期的听写任务。',
-      'day.emptyTasksSub': '新录入的错词会从明天开始复习；到期的词会按每天上限排进听写。',
+      'day.emptyTasksSub': '新录入的错词会从明天开始复习；到期的词会按每天上限排进听写，周日不排听写。',
       'day.emptyTasks': '这一天没有听写安排。',
-      'day.futureNote': '未来安排按“每天都按时完成”推算，实际以当天计划为准；漏做的词会顺延。',
+      'day.emptySundayToday': '今天是周日，休息一天，不安排听写。',
+      'day.emptySunday': '周日不安排听写。',
+      'day.emptySundaySub': '到期的词会顺延到下周一（明天）。',
+      'day.futureNote': '未来安排按“每天都按时完成”推算，实际以当天计划为准；漏做的词会顺延，周日不听写。',
       'day.pastNote': '漏做的听写会优先顺延到今天或之后，不会丢失。',
       'day.overdueChip': '逾期优先',
       'day.reviewNo': '第 {n} 次巩固',
@@ -5129,9 +5132,12 @@ window.__ModuleLoader__.load({
       'day.emptyWrongSub': 'After dictation, add the missed words by photo or by typing and they’ll appear here.',
       'day.addToday': 'Add today’s mistakes',
       'day.emptyTasksToday': 'Nothing is due for dictation today.',
-      'day.emptyTasksSub': 'New mistakes start their review tomorrow; due words fill each day up to your daily limit.',
+      'day.emptyTasksSub': 'New mistakes start their review tomorrow; due words fill each day up to your daily limit. No dictation is scheduled on Sundays.',
       'day.emptyTasks': 'No dictation scheduled for this day.',
-      'day.futureNote': 'Future dates are projected assuming every review is completed on time. Missed reviews move forward.',
+      'day.emptySundayToday': 'It’s Sunday — a rest day, with no dictation scheduled.',
+      'day.emptySunday': 'No dictation is scheduled on Sundays.',
+      'day.emptySundaySub': 'Due words move forward to Monday.',
+      'day.futureNote': 'Future dates are projected assuming every review is completed on time. Missed reviews move forward; no dictation is scheduled on Sundays.',
       'day.pastNote': 'Unfinished reviews move forward to today or later and are never lost.',
       'day.overdueChip': 'Catch-up first',
       'day.reviewNo': 'Review {n} of 8',
@@ -6009,6 +6015,7 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "Microsoft YaHe
 
       const stats = dayStats(state, selectedDate)
       const allDoneToday = isToday && tasks.length > 0 && stats.pending === 0
+      const isRestDay = parseYmd(selectedDate).getUTCDay() === 0
       const wrongTitle = isToday ? t('day.wrongTitleToday') : t('day.wrongTitle')
       const tasksTitle = isToday ? t('day.tasksTitleToday') : t('day.tasksTitle')
 
@@ -6163,8 +6170,8 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "Microsoft YaHe
           tasks.length ? h('ul', { className: 'dr-task-list' }, tasks.map(renderTask))
             : h(EmptyState, {
                 icon: 'clock',
-                title: isToday ? t('day.emptyTasksToday') : t('day.emptyTasks'),
-                text: isToday ? t('day.emptyTasksSub') : null,
+                title: isRestDay ? (isToday ? t('day.emptySundayToday') : t('day.emptySunday')) : (isToday ? t('day.emptyTasksToday') : t('day.emptyTasks')),
+                text: isToday ? (isRestDay ? t('day.emptySundaySub') : t('day.emptyTasksSub')) : null,
               }),
           tasks.length ? h('p', { className: 'dr-day-note' },
             h(Icon, { name: 'info', size: 13 }),

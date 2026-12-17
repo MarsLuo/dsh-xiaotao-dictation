@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {
-  GAPS, MASTERED_STEP, addDays, createDefaultState, createItem, dateInTZ, itemTags, parseEntryText,
+  GAPS, MASTERED_STEP, addDays, addDictationDays, createDefaultState, createItem, dateInTZ, isSunday, itemTags, nextDictationDate, parseEntryText,
   rebuildItemFromEvents, recordCorrect, recordWrong, sanitizeSettings, simulateSubject, validateImportedState,
   validateWordText,
 } from '../core.js'
@@ -37,16 +37,16 @@ run('初始错误：从 D0 开始，首次在 D+1 到期，且今天不排入计
   assert.deepEqual(onDueDay['2026-01-02'].tasks.map((t) => [t.id, t.status, t.dueKind]), [[item.id, 'pending', 'due']])
 })
 
-run('连续答对：1/2/4/7/15 天间隔，长期阶段三次 15 天后掌握', () => {
+run('连续答对：1/2/4/7/15 天间隔（遇周日顺延到周一），长期阶段三次 15 天后掌握', () => {
   const item = wrongOn('en', 'apple', '2026-01-01')
   const schedule = [
-    ['2026-01-02', '2026-01-04'],
-    ['2026-01-04', '2026-01-08'],
-    ['2026-01-08', '2026-01-15'],
-    ['2026-01-15', '2026-01-30'],
-    ['2026-01-30', '2026-02-14'],
-    ['2026-02-14', '2026-03-01'],
-    ['2026-03-01', '2026-03-16'],
+    ['2026-01-02', '2026-01-05'], // 01-04 是周日，顺延到周一
+    ['2026-01-05', '2026-01-09'],
+    ['2026-01-09', '2026-01-16'],
+    ['2026-01-16', '2026-01-31'],
+    ['2026-01-31', '2026-02-16'], // 02-15 是周日
+    ['2026-02-16', '2026-03-03'],
+    ['2026-03-03', '2026-03-18'],
   ]
   for (const [reviewDate, next] of schedule) {
     const dueToday = simulateSubject('en', [item], 20, reviewDate, reviewDate)[reviewDate]
@@ -56,7 +56,7 @@ run('连续答对：1/2/4/7/15 天间隔，长期阶段三次 15 天后掌握', 
     assert.equal(item.status, 'learning')
     assert.equal(item.nextDue, next, `复习日 ${reviewDate} 后的下次到期`)
   }
-  correctOn(item, '2026-03-16')
+  correctOn(item, '2026-03-18')
   assert.equal(item.step, MASTERED_STEP)
   assert.equal(item.status, 'mastered')
   assert.equal(item.nextDue, null)
@@ -68,30 +68,32 @@ run('连续答对：1/2/4/7/15 天间隔，长期阶段三次 15 天后掌握', 
 run('答错重置：任何一步答错都回到第 0 步并次日重来', () => {
   const item = wrongOn('zh', '苹果', '2026-01-01')
   correctOn(item, '2026-01-02')
-  correctOn(item, '2026-01-04')
-  assert.equal(item.nextDue, '2026-01-08')
+  correctOn(item, '2026-01-05')
+  assert.equal(item.nextDue, '2026-01-09')
   const before = item.totalCorrect
-  const r = recordWrong(item, at('2026-01-08'), '2026-01-08', 'review-wrong')
+  const r = recordWrong(item, at('2026-01-09'), '2026-01-09', 'review-wrong')
   assert.equal(r.changed, true)
   assert.equal(item.step, 0)
   assert.equal(item.totalWrong, 2)
   assert.equal(item.totalCorrect, before)
-  assert.equal(item.nextDue, '2026-01-09')
-  correctOn(item, '2026-01-09')
-  assert.equal(item.nextDue, '2026-01-11')
+  assert.equal(item.nextDue, '2026-01-10')
+  correctOn(item, '2026-01-10')
+  assert.equal(item.nextDue, '2026-01-12')
 })
 
 run('每日上限：先到期先排，超出上限顺延；漏做次日仍最优先', () => {
   const a = wrongOn('en', 'alpha', '2026-01-01', '08:00:00')
   const b = wrongOn('en', 'bravo', '2026-01-01', '09:00:00')
   const c = wrongOn('en', 'charlie', '2026-01-01', '10:00:00')
-  const days = simulateSubject('en', [a, b, c], 2, '2026-01-02', '2026-01-04')
+  const days = simulateSubject('en', [a, b, c], 2, '2026-01-02', '2026-01-05')
   assert.equal(days['2026-01-02'].tasks.length, 2)
   assert.deepEqual(days['2026-01-02'].tasks.map((t) => t.id).sort(), [a.id, b.id].sort())
   assert.equal(days['2026-01-02'].tasks.find((t) => t.id === c.id), undefined)
-  // 01-02 的 a、b 若当天完成，下一轮在 01-04；被上限挤掉的 c 在 01-03 单独补上。
+  // 01-02 的 a、b 若当天完成，下一轮本在 01-04，但周日不听写，顺延到 01-05。
+  // 被上限挤掉的 c 在 01-03 单独补上，周一与 a、b 一起按到期顺序排。
   assert.deepEqual(days['2026-01-03'].tasks.map((t) => [t.id, t.status]), [[c.id, 'projected']])
-  assert.deepEqual(days['2026-01-04'].tasks.map((t) => t.id).sort(), [a.id, b.id].sort())
+  assert.equal(days['2026-01-04']?.tasks?.length ?? 0, 0)
+  assert.deepEqual(days['2026-01-05'].tasks.map((t) => t.id).sort(), [a.id, b.id].sort())
 })
 
 run('漏做逾期：未完成任务继续保留原到期顺序并优先于新到期', () => {
@@ -104,11 +106,51 @@ run('漏做逾期：未完成任务继续保留原到期顺序并优先于新到
   const history = simulateSubject('zh', [a, b], 1, '2026-01-03', '2026-01-03')
   assert.equal(history['2026-01-02'].tasks[0].status, 'missed')
   assert.equal(days['2026-01-03'].tasks[0].dueKind, 'overdue')
-  // a、c 都在 01-02 到期却漏做，b 今天才到期：上限 2 时先排更早到期的 a、c，b 顺延到 01-04。
+  // a、c 都在 01-02 到期却漏做，b 今天才到期：上限 2 时先排更早到期的 a、c。
+  // 被挤掉的 b 原本会在 01-04 周日补上，现顺延到周一 01-05，并优先于当天到期的词。
   const c = wrongOn('zh', '蜜蜂', '2026-01-01', '10:00:00')
-  const backlog = simulateSubject('zh', [a, b, c], 2, '2026-01-03', '2026-01-04')
+  const backlog = simulateSubject('zh', [a, b, c], 2, '2026-01-03', '2026-01-05')
   assert.deepEqual(backlog['2026-01-03'].tasks.map((t) => t.id).sort(), [a.id, c.id].sort())
-  assert.deepEqual(backlog['2026-01-04'].tasks.map((t) => [t.id, t.status]), [[b.id, 'projected']])
+  assert.equal(backlog['2026-01-04']?.tasks?.length ?? 0, 0)
+  assert.deepEqual(backlog['2026-01-05'].tasks.map((t) => [t.id, t.status]), [[b.id, 'projected'], [a.id, 'projected']])
+})
+
+run('周日不听写：周六错误顺延到周一，周日当天不排任务', () => {
+  assert.equal(isSunday('2026-01-04'), true)
+  assert.equal(isSunday('2026-01-05'), false)
+  assert.equal(nextDictationDate('2026-01-04'), '2026-01-05')
+  assert.equal(nextDictationDate('2026-01-05'), '2026-01-05')
+  assert.equal(addDictationDays('2026-01-03', 1), '2026-01-05')
+
+  // 周六听错，原本周日复习，现在改到周一。
+  const saturdayWrong = wrongOn('en', 'apple', '2026-01-03')
+  assert.equal(saturdayWrong.nextDue, '2026-01-05')
+  const sundayView = simulateSubject('en', [saturdayWrong], 20, '2026-01-04', '2026-01-05')
+  assert.equal(sundayView['2026-01-04']?.tasks?.length ?? 0, 0)
+  assert.deepEqual(sundayView['2026-01-05'].tasks.map((t) => [t.id, t.status, t.dueKind]), [[saturdayWrong.id, 'projected', 'scheduled']])
+  const mondayView = simulateSubject('en', [saturdayWrong], 20, '2026-01-05', '2026-01-05')
+  assert.deepEqual(mondayView['2026-01-05'].tasks.map((t) => [t.id, t.status, t.dueKind]), [[saturdayWrong.id, 'pending', 'due']])
+
+  // 周日临时录入的错词也以下一天（周一）为第一次复习日。
+  const sundayWrong = wrongOn('en', 'pear', '2026-01-04')
+  assert.equal(sundayWrong.nextDue, '2026-01-05')
+
+  // 周六答对后加 2 天原本落在周日，也移到周一。
+  const item = wrongOn('en', 'orange', '2026-01-02')
+  assert.equal(item.nextDue, '2026-01-03')
+  correctOn(item, '2026-01-03')
+  assert.equal(item.nextDue, '2026-01-05')
+})
+
+run('周日不听写：每日上限不占用周日，未完成项周一优先', () => {
+  const a = wrongOn('en', 'alpha', '2026-01-02', '08:00:00')
+  const b = wrongOn('en', 'bravo', '2026-01-02', '09:00:00')
+  const days = simulateSubject('en', [a, b], 1, '2026-01-03', '2026-01-06')
+  assert.equal(days['2026-01-03'].tasks[0].id, a.id)
+  assert.equal(days['2026-01-04']?.tasks?.length ?? 0, 0)
+  // b 从周六顺延后，周一仍优先于当天到期的 a。
+  assert.equal(days['2026-01-05'].tasks[0].id, b.id)
+  assert.equal(days['2026-01-06'].tasks[0].id, a.id)
 })
 
 run('每日计划固定：当天新答错的词不会挤掉当天既有计划的后续任务', () => {

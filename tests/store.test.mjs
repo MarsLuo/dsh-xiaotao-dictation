@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { DictationStore, UserError } from '../store.js'
+import { createItem } from '../core.js'
 
 const TZ = 'Asia/Shanghai'
 const at = (date, time = '19:00:00') => `${date}T${time}+08:00`
@@ -53,8 +54,8 @@ await run('今日听写：答对按实际日期排下一次；同日禁止重复
   s = store.publicState()
   let a = s.subjects.en.items.find((i) => i.id === apple.id)
   assert.equal(a.step, 1)
-  assert.equal(a.nextDue, '2026-01-04')
-  assert.equal(a.nextPlannedDate, '2026-01-04')
+  assert.equal(a.nextDue, '2026-01-05')
+  assert.equal(a.nextPlannedDate, '2026-01-05')
   assert.equal(a.totalCorrect, 1)
   assert.equal(s.subjects.en.days['2026-01-02'].tasks.find((t) => t.id === apple.id).status, 'correct')
   assert.throws(() => store.markResult('en', apple.id, 'wrong'), (error) => error instanceof UserError && error.status === 409)
@@ -77,15 +78,16 @@ await run('漏做后在完成日重排：按实际完成日 + 间隔；先逾期
   const spring = added[0]
   clock = at('2026-01-02')
   store.markResult('zh', spring, 'correct')
-  // 下一次原定 01-04，但 01-04、01-05 没做，01-06 才补做。
+  // 下一次本应 01-04，但周日不听写，顺延到 01-05；01-05 没做，01-06 补做。
   clock = at('2026-01-06')
   let s = store.publicState()
   const task = s.subjects.zh.days['2026-01-06'].tasks.find((t) => t.id === spring)
   assert.ok(task)
   assert.equal(task.dueKind, 'overdue')
   assert.equal(task.status, 'pending')
-  // 漏做的 01-04 在日历中留下 missed。
-  assert.equal(s.subjects.zh.days['2026-01-04'].tasks.find((t) => t.id === spring).status, 'missed')
+  // 周日没有听写；漏做的 01-05 在日历中留下 missed。
+  assert.equal(s.subjects.zh.days['2026-01-04']?.tasks?.length ?? 0, 0)
+  assert.equal(s.subjects.zh.days['2026-01-05'].tasks.find((t) => t.id === spring).status, 'missed')
   store.markResult('zh', spring, 'correct')
   s = store.publicState()
   const item = s.subjects.zh.items.find((i) => i.id === spring)
@@ -160,6 +162,45 @@ await run('本地日期时区：UTC 16:30 属于上海次日', () => {
   assert.equal(s.today, '2026-01-02')
   assert.equal(s.subjects.en.items[0].nextDue, '2026-01-03')
   assert.equal(s.subjects.en.days['2026-01-02'].wrong.length, 1)
+})
+
+await run('周日不听写：周六错词周一到期，周日不可批改，周一正常听写', () => {
+  let clock = at('2026-01-03')
+  const store = new DictationStore({ dataDir: tmp(), timeZone: TZ, now: () => new Date(clock) })
+  const id = store.addEntries('en', ['sunday']).added[0]
+  let s = store.publicState()
+  assert.equal(s.subjects.en.items[0].nextDue, '2026-01-05')
+  assert.equal(s.subjects.en.items[0].nextPlannedDate, '2026-01-05')
+  assert.equal(s.subjects.en.days['2026-01-04']?.tasks?.length ?? 0, 0)
+  clock = at('2026-01-04')
+  s = store.publicState()
+  assert.equal(s.today, '2026-01-04')
+  assert.equal(s.subjects.en.days['2026-01-04']?.tasks?.length ?? 0, 0)
+  assert.throws(() => store.markResult('en', id, 'correct'), (error) => error instanceof UserError && error.status === 409)
+  clock = at('2026-01-05')
+  s = store.publicState()
+  assert.deepEqual(s.subjects.en.days['2026-01-05'].tasks.map((t) => [t.id, t.status, t.dueKind]), [[id, 'pending', 'due']])
+  store.markResult('en', id, 'correct')
+  s = store.publicState()
+  assert.equal(s.subjects.en.items[0].nextDue, '2026-01-07')
+  assert.equal(s.subjects.en.items[0].nextPlannedDate, '2026-01-07')
+})
+
+await run('旧数据兼容：载入时把旧的周日到期日顺延到周一', () => {
+  const dir = tmp()
+  const legacy = createItem('en', 'apple', at('2026-01-03'), TZ)
+  legacy.nextDue = '2026-01-04' // 模拟旧版本保存的周日到期日
+  const raw = {
+    version: 1, createdAt: legacy.createdAt, updatedAt: legacy.updatedAt,
+    settings: { dailyCap: { en: 20, zh: 30 }, recentDays: 7, highFrequencyThreshold: 2, ocrMode: 'local' },
+    subjects: { en: { items: [legacy] }, zh: { items: [] } }, uploads: [],
+  }
+  fs.writeFileSync(path.join(dir, 'state.json'), JSON.stringify(raw), 'utf8')
+  const store = new DictationStore({ dataDir: dir, timeZone: TZ, now: () => new Date(at('2026-01-04')) })
+  const s = store.publicState()
+  assert.equal(s.subjects.en.items[0].nextDue, '2026-01-05')
+  assert.equal(s.subjects.en.items[0].nextPlannedDate, '2026-01-05')
+  assert.equal(s.subjects.en.days['2026-01-04']?.tasks?.length ?? 0, 0)
 })
 
 console.log(`store tests done (${passed} passed)`)

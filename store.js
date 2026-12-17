@@ -3,7 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import {
-  DEFAULT_SETTINGS, SUBJECTS, SUBJECT_LABELS, addDays, buildSchedule, cleanDisplayText,
+  DEFAULT_SETTINGS, SUBJECTS, SUBJECT_LABELS, addDays, buildSchedule, cleanDisplayText, nextDictationDate,
   createDefaultState, createItem, dateInTZ, exportState, itemTags, recordCorrect, recordWrong,
   sanitizeSettings, simulateSubject, timeInTZ, validateImportedState, validateWordText,
 } from './core.js'
@@ -89,7 +89,11 @@ export class DictationStore {
           totalCorrect: Number(it.totalCorrect) || 0,
           step: Number(it.step) || 0,
           status: it.status === 'mastered' ? 'mastered' : 'learning',
-          nextDue: typeof it.nextDue === 'string' ? it.nextDue : null,
+          // Older versions could store a Sunday due date. Normalize it on load
+          // so raw data and the derived calendar agree after the rule change.
+          nextDue: typeof it.nextDue === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(it.nextDue)
+            ? nextDictationDate(it.nextDue)
+            : null,
           events: cleanEvents,
         })
       }

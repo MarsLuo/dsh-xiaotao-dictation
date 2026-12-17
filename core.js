@@ -46,6 +46,25 @@ export function addDays(date, days) {
   return dt.toISOString().slice(0, 10)
 }
 
+/** Whether a calendar date (YYYY-MM-DD) is Sunday in the user's local calendar. */
+export function isSunday(date) {
+  return new Date(`${date}T00:00:00Z`).getUTCDay() === 0
+}
+
+/**
+ * Sunday is a rest day. A date that would fall on Sunday moves forward one day
+ * to Monday; Monday is never shifted, so the review interval only changes by
+ * the single rest day and never skips a second day.
+ */
+export function nextDictationDate(date) {
+  return isSunday(date) ? addDays(date, 1) : date
+}
+
+/** Add a review interval, then move the result off Sunday when necessary. */
+export function addDictationDays(date, days) {
+  return nextDictationDate(addDays(date, days))
+}
+
 export function diffDays(from, to) {
   const a = Date.parse(`${from}T00:00:00Z`)
   const b = Date.parse(`${to}T00:00:00Z`)
@@ -171,7 +190,7 @@ export function recordWrong(item, at, date, via = 'entry', extra = {}) {
   item.events.push(ev)
   item.step = 0
   item.status = 'learning'
-  item.nextDue = addDays(date, GAPS[0])
+  item.nextDue = addDictationDays(date, GAPS[0])
   item.totalWrong = (item.totalWrong || 0) + 1
   if (!item.firstWrongAt) item.firstWrongAt = at
   item.lastWrongAt = at
@@ -195,7 +214,7 @@ export function recordCorrect(item, at, date, via = 'review') {
     item.nextDue = null
   } else {
     item.status = 'learning'
-    item.nextDue = addDays(date, GAPS[item.step])
+    item.nextDue = addDictationDays(date, GAPS[item.step])
   }
   item.lastEventAt = at
   item.updatedAt = at
@@ -248,7 +267,7 @@ export function rebuildItemFromEvents(subject, text, createdAt, events, timeZone
           item.firstWrongAt = at
           item.lastWrongAt = at
           item.step = 0
-          item.nextDue = addDays(date, 1)
+          item.nextDue = addDictationDays(date, 1)
           started = true
         }
       } else {
@@ -271,6 +290,8 @@ export function rebuildItemFromEvents(subject, text, createdAt, events, timeZone
  * future days, every projected task is assumed to be completed correctly on
  * its planned day. The planner always picks pending items (rawDue <= day) in
  * order: oldest raw due date first, then the time the item last changed.
+ * Sunday is a rest day: no task is planned then, so any pending work (including
+ * a review that would have been due that day) waits for the next dictation day.
  */
 export function simulateSubject(subject, items, cap, today, endDate) {
   const sortedItems = [...items].sort((a, b) => {
@@ -317,7 +338,7 @@ export function simulateSubject(subject, items, cap, today, endDate) {
       const bLast = b.item.lastWrongAt || b.item.firstWrongAt || ''
       return aLast.localeCompare(bLast) || String(a.item.id).localeCompare(String(b.item.id))
     })
-    const planned = pending.slice(0, capSafe)
+    const planned = isSunday(d) ? [] : pending.slice(0, capSafe)
     const plannedIds = new Set(planned.map((p) => p.item.id))
     const dayEvents = eventsByDate.get(d) || []
     const eventByItem = new Map()
@@ -353,7 +374,7 @@ export function simulateSubject(subject, items, cap, today, endDate) {
           st.started = true
           st.step = 0
           st.mastered = false
-          st.rawDue = addDays(d, 1)
+          st.rawDue = addDictationDays(d, 1)
         } else if (ev.result === 'correct') {
           if (!st.started) continue
           st.step += 1
@@ -362,7 +383,7 @@ export function simulateSubject(subject, items, cap, today, endDate) {
             st.rawDue = null
           } else {
             st.mastered = false
-            st.rawDue = addDays(d, GAPS[st.step])
+            st.rawDue = addDictationDays(d, GAPS[st.step])
           }
         }
       }
@@ -379,7 +400,7 @@ export function simulateSubject(subject, items, cap, today, endDate) {
             st.mastered = true
             st.rawDue = null
           } else {
-            st.rawDue = addDays(d, GAPS[st.step])
+            st.rawDue = addDictationDays(d, GAPS[st.step])
           }
         }
       }
@@ -392,7 +413,7 @@ export function simulateSubject(subject, items, cap, today, endDate) {
           st.mastered = true
           st.rawDue = null
         } else {
-          st.rawDue = addDays(d, GAPS[st.step])
+          st.rawDue = addDictationDays(d, GAPS[st.step])
         }
       }
     }
