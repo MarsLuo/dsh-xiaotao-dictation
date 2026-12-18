@@ -5978,33 +5978,33 @@ window.__ModuleLoader__.load({
 @page { size: A4 portrait; margin: 13mm 12mm 12mm; }
 * { box-sizing: border-box; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-body { margin: 0; background: #fff; color: #26353b; font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; font-size: 10.5pt; line-height: 1.45; }
+body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "仿宋", "STFangsong", "FangSong_GB2312", serif; font-size: 10.5pt; font-weight: 400; line-height: 1.45; }
 .sheet { width: 100%; max-width: 190mm; margin: 0 auto; padding: 3mm 0 0; }
 .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8mm; padding-bottom: 4.2mm; border-bottom: .55mm solid #b14831; }
 .sheet-brand { display: flex; align-items: center; gap: 3.6mm; min-width: 0; }
-.sheet-mark { display: flex; align-items: center; justify-content: center; flex: none; width: 15mm; height: 15mm; border-radius: 4mm; background: linear-gradient(145deg, #345b63, #1d3d45); color: #fffaf1; font-family: "Songti SC", "SimSun", serif; font-size: 22pt; font-weight: 700; }
-.sheet-eyebrow { margin: 0 0 1.2mm; color: #b14831; font-size: 8.2pt; font-weight: 700; letter-spacing: .12em; }
-.sheet-head h1 { margin: 0; font-family: "Songti SC", "SimSun", serif; font-size: 23pt; letter-spacing: .06em; line-height: 1.15; }
+.sheet-mark { display: flex; align-items: center; justify-content: center; flex: none; width: 15mm; height: 15mm; border-radius: 4mm; background: linear-gradient(145deg, #345b63, #1d3d45); color: #fffaf1; font-family: "FangSong", "仿宋", "STFangsong", "FangSong_GB2312", serif; font-size: 22pt; font-weight: 400; }
+.sheet-eyebrow { margin: 0 0 1.2mm; color: #b14831; font-size: 8.2pt; font-weight: 400; letter-spacing: .12em; }
+.sheet-head h1 { margin: 0; font-family: "FangSong", "仿宋", "STFangsong", "FangSong_GB2312", serif; font-size: 23pt; font-weight: 400; letter-spacing: .06em; line-height: 1.15; }
 .sheet-meta { flex: none; text-align: right; padding-top: 1mm; }
-.sheet-date { color: #26353b; font-size: 13pt; font-weight: 700; line-height: 1.35; white-space: nowrap; }
-.sheet-kicker { display: inline-block; margin-top: 1.6mm; padding: .65mm 2.4mm; border-radius: 999px; background: #f7e9e2; color: #a6432d; font-size: 8.3pt; font-weight: 700; letter-spacing: .04em; }
+.sheet-date { color: #26353b; font-size: 13pt; font-weight: 400; line-height: 1.35; white-space: nowrap; }
+.sheet-kicker { display: inline-block; margin-top: 1.6mm; padding: .65mm 2.4mm; border-radius: 999px; background: #f7e9e2; color: #a6432d; font-size: 8.3pt; font-weight: 400; letter-spacing: .04em; }
 .sheet-bar { display: flex; align-items: center; justify-content: space-between; gap: 5mm; padding: 4mm 0 2.4mm; flex-wrap: wrap; }
 .sheet-student { display: flex; align-items: baseline; gap: 2.2mm; min-width: 0; }
 .sheet-label { color: #6e7d82; font-size: 9pt; }
-.sheet-student strong { min-width: 26mm; padding: 0 1.2mm .8mm; border-bottom: .35mm solid #8a989d; font-size: 13pt; overflow-wrap: anywhere; }
-.sheet-counts { display: flex; flex-wrap: wrap; gap: 2.2mm; color: #39535b; font-size: 9pt; font-weight: 700; }
+.sheet-student strong { min-width: 26mm; padding: 0 1.2mm .8mm; border-bottom: .35mm solid #8a989d; font-size: 13pt; font-weight: 400; overflow-wrap: anywhere; }
+.sheet-counts { display: flex; flex-wrap: wrap; gap: 2.2mm; color: #39535b; font-size: 9pt; font-weight: 400; }
 .sheet-counts span { padding: .65mm 2.5mm; border: .25mm solid #cbd3d2; border-radius: 999px; background: #f7f9f7; white-space: nowrap; }
 .sheet-tip { margin: 0 0 4mm; padding: 2.5mm 3.2mm; border-left: .8mm solid #2f6483; border-radius: 0 2mm 2mm 0; background: #f3f7f8; color: #3d5660; font-size: 9.6pt; line-height: 1.55; }
 .sheet-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 5.2mm; row-gap: 1.6mm; align-items: stretch; }
 .sheet-item { display: flex; align-items: flex-start; gap: 1.5mm; min-width: 0; min-height: 18mm; padding: 1.8mm 0 2mm; border-bottom: .25mm solid #d9dfdc; break-inside: avoid; page-break-inside: avoid; }
-.sheet-num { flex: none; width: 5.3mm; padding-top: .55mm; color: #95a3a6; font-size: 8pt; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.sheet-num { flex: none; width: 5.3mm; padding-top: .55mm; color: #95a3a6; font-size: 8pt; font-weight: 400; font-variant-numeric: tabular-nums; text-align: right; }
 .sheet-answer { flex: 1 1 auto; min-width: 0; }
 .sheet-answer-head { display: flex; align-items: flex-start; gap: 1.3mm; min-width: 0; }
-.sheet-prompt { flex: 1 1 auto; min-width: 0; color: #1f2e34; font-size: 12.2pt; font-weight: 700; line-height: 1.4; letter-spacing: .025em; overflow-wrap: anywhere; }
-.sheet-prompt.is-meaning { font-size: 11.3pt; font-weight: 600; letter-spacing: .01em; }
-.sheet-missing { color: #a6432d; font-size: 9.6pt; font-weight: 600; }
+.sheet-prompt { flex: 1 1 auto; min-width: 0; color: #1f2e34; font-size: 12.2pt; font-weight: 400; line-height: 1.4; letter-spacing: .025em; overflow-wrap: anywhere; }
+.sheet-prompt.is-meaning { font-size: 11.3pt; font-weight: 400; letter-spacing: .01em; }
+.sheet-missing { color: #a6432d; font-size: 9.6pt; font-weight: 400; }
 .sheet-line { display: block; height: 5.3mm; margin-top: 1.6mm; border-bottom: .3mm solid #9aa9aa; }
-.sheet-tag { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 5.7mm; height: 4.4mm; margin-top: .45mm; padding: 0 1.15mm; border-radius: 1.3mm; font-size: 7.3pt; font-weight: 700; line-height: 1; }
+.sheet-tag { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 5.7mm; height: 4.4mm; margin-top: .45mm; padding: 0 1.15mm; border-radius: 1.3mm; font-size: 7.3pt; font-weight: 400; line-height: 1; }
 .sheet-tag.is-en { background: #e9f1f6; color: #285b78; }
 .sheet-tag.is-zh { background: #f7e9e2; color: #a54a34; }
 .sheet-check { flex: none; width: 4.1mm; height: 4.1mm; margin-top: 1mm; border: .35mm solid #88989d; border-radius: 1.1mm; background: #fff; }

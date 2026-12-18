@@ -40,6 +40,19 @@ await run('打印提示：带声调拼音、手动校对校验与原词防泄漏
   assert.equal(checkMeaningZh('', 'apple').ok, false)
 })
 
+await run('打印版式：仿宋字体且不加粗', () => {
+  const source = fs.readFileSync(new URL('../client.js', import.meta.url), 'utf8')
+  const start = source.indexOf('@page { size: A4 portrait')
+  const end = source.indexOf('</style>', start)
+  assert.ok(start >= 0 && end > start, '未找到打印单样式')
+  const css = source.slice(start, end)
+  assert.match(css, /font-family:\s*"FangSong", "仿宋", "STFangsong", "FangSong_GB2312", serif/)
+  assert.doesNotMatch(css, /Microsoft YaHei|PingFang SC|Noto Sans SC|Songti SC|SimSun|sans-serif/)
+  const weights = [...css.matchAll(/font-weight:\s*([^;}\s]+)/g)]
+  assert.ok(weights.length > 0, '打印单应明确设置字重')
+  assert.ok(weights.every((match) => match[1] === '400'), '打印单所有文字应使用常规字重')
+})
+
 await run('打印提示：保存、恢复自动拼音、持久化且不影响复习计划', () => {
   const dir = tmp()
   const store = new DictationStore({ dataDir: dir, timeZone: TZ, now: () => new Date(at()) })

@@ -1,6 +1,6 @@
 {
   "name": "dsh-dictation-review",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "type": "module",
   "description": "听写记忆本：用间隔复习帮助小学生巩固听写错词，数据只保存在本机。",
