@@ -5965,7 +5965,7 @@ window.__ModuleLoader__.load({
         const prompt = raw
           ? `<span class="sheet-prompt ${isEn ? 'is-meaning' : 'is-pinyin'}">${escapeHtmlText(raw)}</span>`
           : `<span class="sheet-prompt sheet-missing">${escapeHtmlText(t('print.promptMissingMark'))}</span>`
-        return `<div class="sheet-item"><span class="sheet-num">${String(index + 1).padStart(2, '0')}</span><div class="sheet-answer"><div class="sheet-answer-head"><span class="sheet-tag ${isEn ? 'is-en' : 'is-zh'}">${escapeHtmlText(tag)}</span>${prompt}</div><span class="sheet-line" aria-hidden="true"></span></div><span class="sheet-check" aria-hidden="true"></span></div>`
+        return `<div class="sheet-item"><span class="sheet-num">${String(index + 1).padStart(2, '0')}</span><div class="sheet-answer"><div class="sheet-answer-head"><span class="sheet-tag ${isEn ? 'is-en' : 'is-zh'}">${escapeHtmlText(tag)}</span>${prompt}</div><span class="sheet-line" aria-hidden="true"></span></div></div>`
       }).join('')
       return `<!DOCTYPE html>
 <html lang="${lang}">
@@ -6007,7 +6007,6 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "ไป
 .sheet-tag { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 5.7mm; height: 4.4mm; margin-top: .45mm; padding: 0 1.15mm; border-radius: 1.3mm; font-size: 7.3pt; font-weight: 400; line-height: 1; }
 .sheet-tag.is-en { background: #e9f1f6; color: #285b78; }
 .sheet-tag.is-zh { background: #f7e9e2; color: #a54a34; }
-.sheet-check { flex: none; width: 4.1mm; height: 4.1mm; margin-top: 1mm; border: .35mm solid #88989d; border-radius: 1.1mm; background: #fff; }
 .sheet-foot { display: flex; justify-content: space-between; gap: 5mm; margin-top: 6mm; padding-top: 2.8mm; border-top: .3mm solid #cfd7d4; color: #77868a; font-size: 8.4pt; break-inside: avoid; }
 @media screen {
   body { background: #efebe1; padding: 18px 20px; }

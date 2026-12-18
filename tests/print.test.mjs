@@ -51,6 +51,8 @@ await run('打印版式：仿宋字体且不加粗', () => {
   const weights = [...css.matchAll(/font-weight:\s*([^;}\s]+)/g)]
   assert.ok(weights.length > 0, '打印单应明确设置字重')
   assert.ok(weights.every((match) => match[1] === '400'), '打印单所有文字应使用常规字重')
+  assert.equal(source.includes('class="sheet-check"'), false, '打印单不应显示作答小方格')
+  assert.doesNotMatch(css, /\.sheet-check\b/)
 })
 
 await run('打印提示：保存、恢复自动拼音、持久化且不影响复习计划', () => {
