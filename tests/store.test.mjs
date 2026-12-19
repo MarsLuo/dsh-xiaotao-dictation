@@ -71,6 +71,30 @@ await run('今日听写：答对按实际日期排下一次；同日禁止重复
   assert.throws(() => store.markResult('en', c, 'correct'), (error) => error instanceof UserError && error.status === 409)
 })
 
+await run('每日听写满30个后，标记答错不会让后面的词补位', () => {
+  let clock = at('2026-01-01', '08:00:00')
+  const store = new DictationStore({ dataDir: tmp(), timeZone: TZ, now: () => new Date(clock) })
+  for (let i = 1; i <= 31; i += 1) {
+    clock = at('2026-01-01', `08:${String(i).padStart(2, '0')}:00`)
+    store.addEntries('zh', [`词${String(i).padStart(2, '0')}`])
+  }
+  clock = at('2026-01-02', '19:00:00')
+  let s = store.publicState()
+  const before = s.subjects.zh.days['2026-01-02'].tasks.map((t) => t.id)
+  assert.equal(before.length, 30)
+  const target = before[0]
+  const extra = s.subjects.zh.items.find((i) => !before.includes(i.id))
+  assert.ok(extra)
+
+  store.markResult('zh', target, 'wrong')
+  s = store.publicState()
+  assert.deepEqual(s.subjects.zh.days['2026-01-02'].tasks.map((t) => t.id), before)
+  assert.equal(s.subjects.zh.days['2026-01-02'].tasks.find((t) => t.id === target).status, 'wrong')
+  assert.equal(s.subjects.zh.days['2026-01-02'].tasks.some((t) => t.id === extra.id), false)
+  assert.equal(s.subjects.zh.items.find((i) => i.id === target).totalWrong, 2)
+  assert.equal(s.subjects.zh.items.find((i) => i.id === target).nextDue, '2026-01-03')
+})
+
 await run('漏做后在完成日重排：按实际完成日 + 间隔；先逾期再今天', () => {
   let clock = at('2026-01-01')
   const store = new DictationStore({ dataDir: tmp(), timeZone: TZ, now: () => new Date(clock) })

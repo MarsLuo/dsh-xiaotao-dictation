@@ -168,6 +168,21 @@ run('每日计划固定：当天新答错的词不会挤掉当天既有计划的
   assert.equal(after['2026-01-03'].tasks.some((t) => t.id === a.id), true)
 })
 
+run('每日计划固定：30 个已满时，标记答错不会把后面的词补进当天', () => {
+  const items = Array.from({ length: 31 }, (_, i) => wrongOn('zh', `词${String(i + 1).padStart(2, '0')}`, '2026-01-01', `08:${String(i).padStart(2, '0')}:00`))
+  const before = simulateSubject('zh', items, 30, '2026-01-02', '2026-01-02')['2026-01-02'].tasks
+  assert.equal(before.length, 30)
+  assert.equal(before.some((t) => t.id === items[30].id), false)
+
+  recordWrong(items[0], at('2026-01-02', '19:00:00'), '2026-01-02', 'review-wrong')
+  const after = simulateSubject('zh', items, 30, '2026-01-02', '2026-01-03')
+  assert.deepEqual(after['2026-01-02'].tasks.map((t) => t.id), before.map((t) => t.id))
+  assert.equal(after['2026-01-02'].tasks.find((t) => t.id === items[0].id).status, 'wrong')
+  assert.equal(after['2026-01-02'].tasks.some((t) => t.id === items[30].id), false)
+  // 第31个词仍在后续排期中出现，只是不提前占用当天已经排满的30个名额。
+  assert.equal(after['2026-01-03'].tasks.some((t) => t.id === items[30].id), true)
+})
+
 run('同日重复错误幂等；同日正确后仍可再错（重新开始）', () => {
   const item = wrongOn('en', 'apple', '2026-01-01')
   const r = recordWrong(item, at('2026-01-01', '20:00:00'), '2026-01-01', 'entry')

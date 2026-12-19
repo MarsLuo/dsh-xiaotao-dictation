@@ -304,7 +304,7 @@ export function simulateSubject(subject, items, cap, today, endDate) {
   let start = today
   const eventsByDate = new Map()
   for (const item of sortedItems) {
-    states.set(item.id, { started: false, step: 0, rawDue: null, mastered: false })
+    states.set(item.id, { started: false, step: 0, rawDue: null, mastered: false, lastWrongAt: null })
     for (const ev of item.events || []) {
       if (!ev.date) continue
       if (ev.date < start) start = ev.date
@@ -335,8 +335,12 @@ export function simulateSubject(subject, items, cap, today, endDate) {
     pending.sort((a, b) => {
       const dueOrder = a.st.rawDue.localeCompare(b.st.rawDue)
       if (dueOrder !== 0) return dueOrder
-      const aLast = a.item.lastWrongAt || a.item.firstWrongAt || ''
-      const bLast = b.item.lastWrongAt || b.item.firstWrongAt || ''
+      // Use the last-wrong time as it stood before this day's events. Reading
+      // item.lastWrongAt directly would let a wrong answer recorded today move
+      // that item behind later-due classmates and pull an extra word into the
+      // already-full day's plan.
+      const aLast = a.st.lastWrongAt || a.item.firstWrongAt || ''
+      const bLast = b.st.lastWrongAt || b.item.firstWrongAt || ''
       return aLast.localeCompare(bLast) || String(a.item.id).localeCompare(String(b.item.id))
     })
     const planned = isSunday(d) ? [] : pending.slice(0, capSafe)
@@ -375,6 +379,7 @@ export function simulateSubject(subject, items, cap, today, endDate) {
           st.started = true
           st.step = 0
           st.mastered = false
+          st.lastWrongAt = ev.at
           st.rawDue = addDictationDays(d, 1)
         } else if (ev.result === 'correct') {
           if (!st.started) continue
