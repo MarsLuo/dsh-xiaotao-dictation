@@ -55,6 +55,14 @@ await run('打印版式：仿宋字体且不加粗', () => {
   assert.doesNotMatch(css, /\.sheet-check\b/)
 })
 
+await run('打印校对：客户端接口路径不重复拼接 API 前缀', () => {
+  const source = fs.readFileSync(new URL('../client.js', import.meta.url), 'utf8')
+  assert.match(source, /apiFetch\('\/print\/meanings'/)
+  assert.match(source, /apiFetch\('\/print\/prompts'/)
+  // apiFetch() already prepends API; a second `${API}` produces a 404.
+  assert.doesNotMatch(source, /apiFetch\(\s*`\$\{API\}/)
+})
+
 await run('打印提示：保存、恢复自动拼音、持久化且不影响复习计划', () => {
   const dir = tmp()
   const store = new DictationStore({ dataDir: dir, timeZone: TZ, now: () => new Date(at()) })

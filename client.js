@@ -5318,7 +5318,7 @@ window.__ModuleLoader__.load({
       'print.saveOnly': '保存校对',
       'print.saving': '正在保存…',
       'print.unsavedLabel': '未保存',
-      'print.hint': '打印纸只显示提示和书写横线，不显示原词。校对保存在本机，修改后记得保存。',
+      'print.hint': '打印纸只显示提示和书写横线，不显示原词。有效的校对会自动保存在本机，关闭前也会先保存。',
       'print.failed': '没有打开打印窗口，请重试。',
       'print.docTitle': '听写单 · {date}',
       'print.childMissing': '未命名',
@@ -5350,6 +5350,9 @@ window.__ModuleLoader__.load({
       'print.saved': '已保存 {n} 项校对。',
       'print.savedPlain': '校对已保存。',
       'print.saveFailed': '保存校对失败，请重试。',
+      'print.autoSaving': '正在自动保存校对…',
+      'print.autoSaved': '已自动保存 {n} 项校对。',
+      'print.autoSaveFailed': '自动保存失败，填写内容还在；请重试，或点“保存校对”。',
       'print.statusReady': '所有提示都已备好，可以保存并打印。',
       'source.manual': '手动录入',
       'source.ocr': '照片录入',
@@ -5648,7 +5651,7 @@ window.__ModuleLoader__.load({
       'print.saveOnly': 'Save prompts',
       'print.saving': 'Saving…',
       'print.unsavedLabel': 'Unsaved',
-      'print.hint': 'The printed sheet shows only prompts and writing lines, never the original words. Proofreading is saved on this device.',
+      'print.hint': 'The printed sheet shows only prompts and writing lines, never the original words. Valid edits are auto-saved on this device, including before closing.',
       'print.failed': 'Couldn’t open the print window. Please try again.',
       'print.docTitle': 'Dictation sheet · {date}',
       'print.childMissing': 'Unnamed',
@@ -5680,6 +5683,9 @@ window.__ModuleLoader__.load({
       'print.saved': 'Saved {n} prompt edit(s).',
       'print.savedPlain': 'Proofreading saved.',
       'print.saveFailed': 'Couldn’t save the proofreading. Please try again.',
+      'print.autoSaving': 'Auto-saving proofreading…',
+      'print.autoSaved': 'Auto-saved {n} prompt edit(s).',
+      'print.autoSaveFailed': 'Auto-save failed, but your edits are still here. Try again or use “Save prompts”.',
       'print.statusReady': 'All prompts are ready. You can save and print.',
       'source.manual': 'Typed',
       'source.ocr': 'From photo',
@@ -7615,7 +7621,11 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
       const [translating, setTranslating] = useState(false)
       const [translatingCount, setTranslatingCount] = useState(0)
       const [saving, setSaving] = useState(false)
+      const [autoSaving, setAutoSaving] = useState(false)
+      const [closing, setClosing] = useState(false)
       const autoAttemptedRef = useRef(false)
+      const savingRef = useRef(false)
+      const autoFailedRef = useRef('')
       const aliveRef = useRef(true)
       const tasks = printTasksForDate(state, selectedDate)
       const rows = tasks.map((task) => {
@@ -7632,6 +7642,8 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
       const dirtyRows = rows.filter((row) => row.dirty)
       const unresolvedRows = rows.filter((row) => row.issue)
       const invalidDirtyRows = dirtyRows.filter((row) => row.issue)
+      const validDirtyRows = dirtyRows.filter((row) => !row.issue)
+      const autoSignature = JSON.stringify(validDirtyRows.map((row) => [row.key, row.editEntry]))
       const missingCount = rows.filter((row) => row.issue === 'missing').length
       const invalidCount = unresolvedRows.length - missingCount
       const missingEnIds = tasks
@@ -7655,6 +7667,30 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
           .map((task) => task.item.id)
         if (ids.length) translateMissing(ids)
       }, [])
+      useEffect(() => {
+        if (saving) return
+        if (!validDirtyRows.length) {
+          if (closing) {
+            setClosing(false)
+            onClose()
+          }
+          return
+        }
+        if (autoFailedRef.current === autoSignature) {
+          if (closing) setClosing(false)
+          return
+        }
+        if (closing) {
+          persistPromptUpdates(validDirtyRows, 'auto').catch(() => {})
+          return
+        }
+        // Save valid edits after a short pause. The previous timer is cleared
+        // on every keystroke, so a half-typed meaning is never sent early.
+        const timer = window.setTimeout(() => {
+          persistPromptUpdates(validDirtyRows, 'auto').catch(() => {})
+        }, 650)
+        return () => window.clearTimeout(timer)
+      }, [autoSignature, saving, closing])
 
       async function translateMissing(ids) {
         if (!ids.length || translating) return
@@ -7664,7 +7700,7 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
         setTranslating(true)
         setTranslatingCount(ids.length)
         try {
-          const data = await apiFetch(`${API}/print/meanings`, {
+          const data = await apiFetch('/print/meanings', {
             method: 'POST', childId: state.activeChildId, body: JSON.stringify({ ids }),
           })
           if (onStateUpdated && data && data.state) onStateUpdated(data.state)
@@ -7684,11 +7720,21 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
       }
 
       function requestClose() {
-        if (!saving) onClose()
+        if (closing) return
+        if (saving && !autoSaving) return
+        if (saving || validDirtyRows.length > 0) {
+          // Close after pending valid edits are safely stored. Closing is
+          // cancelled automatically below if the save fails.
+          setClosing(true)
+          return
+        }
+        onClose()
       }
       function changeValue(row, value) {
         setError('')
         setNotice('')
+        setClosing(false)
+        autoFailedRef.current = ''
         setEdited((previous) => {
           const next = { ...previous }
           if (value === printPromptValue(row)) delete next[row.key]
@@ -7700,11 +7746,69 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
         if (!row || row.subject !== 'zh' || row.usingAuto) return
         setError('')
         setNotice('')
+        setClosing(false)
+        autoFailedRef.current = ''
         setEdited((previous) => ({ ...previous, [row.key]: null }))
       }
 
+      async function persistPromptUpdates(rowsToSave, mode) {
+        if (savingRef.current) return null
+        savingRef.current = true
+        setSaving(true)
+        setAutoSaving(mode === 'auto')
+        setError('')
+        setNotice('')
+        const savedEntries = rowsToSave.map((row) => ({ key: row.key, editEntry: row.editEntry }))
+        const signature = JSON.stringify(rowsToSave.map((row) => [row.key, row.editEntry]))
+        const updates = rowsToSave.map((row) => ({
+          subject: row.subject,
+          id: row.item.id,
+          field: row.subject === 'en' ? 'meaning' : 'pinyin',
+          value: row.subject === 'zh' && row.editEntry === null ? null : row.value,
+        }))
+        try {
+          // apiFetch already prefixes API, so every pathname here is relative
+          // to /api/dictation-review (never start it with `${API}/...`).
+          const data = await apiFetch('/print/prompts', {
+            method: 'PATCH', childId: state.activeChildId, body: JSON.stringify({ updates }),
+          })
+          if (aliveRef.current) {
+            if (onStateUpdated && data && data.state) onStateUpdated(data.state)
+            setEdited((previous) => {
+              const next = { ...previous }
+              for (const saved of savedEntries) {
+                if (Object.prototype.hasOwnProperty.call(next, saved.key) && next[saved.key] === saved.editEntry) {
+                  delete next[saved.key]
+                }
+              }
+              return next
+            })
+            autoFailedRef.current = ''
+            setNotice(t(mode === 'auto' ? 'print.autoSaved' : 'print.saved', { n: rowsToSave.length }))
+          }
+          return data
+        } catch (err) {
+          if (aliveRef.current) {
+            if (mode === 'auto') {
+              autoFailedRef.current = signature
+              const detail = err && err.message ? ` ${err.message}` : ''
+              setError(`${t('print.autoSaveFailed')}${detail}`)
+            } else {
+              setError((err && err.message) || t('print.saveFailed'))
+            }
+          }
+          throw err
+        } finally {
+          savingRef.current = false
+          if (aliveRef.current) {
+            setSaving(false)
+            setAutoSaving(false)
+          }
+        }
+      }
+
       async function handleSave(printAfter) {
-        if (saving) return
+        if (saving || savingRef.current) return
         setError('')
         setNotice('')
         if (printAfter && translating) {
@@ -7728,39 +7832,16 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
           }
           return
         }
-        const savedKeys = dirtyRows.map((row) => row.key)
-        const updates = dirtyRows.map((row) => ({
-          subject: row.subject,
-          id: row.item.id,
-          field: row.subject === 'en' ? 'meaning' : 'pinyin',
-          value: row.subject === 'zh' && row.editEntry === null ? null : row.value,
-        }))
-        setSaving(true)
         try {
-          const data = await apiFetch(`${API}/print/prompts`, {
-            method: 'PATCH', childId: state.activeChildId, body: JSON.stringify({ updates }),
-          })
-          if (onStateUpdated && data && data.state) onStateUpdated(data.state)
-          if (aliveRef.current) {
-            setEdited((previous) => {
-              const next = { ...previous }
-              for (const key of savedKeys) delete next[key]
-              return next
-            })
-            setNotice(t('print.saved', { n: dirtyRows.length }))
-          }
-          if (printAfter) {
+          const data = await persistPromptUpdates(dirtyRows, 'manual')
+          if (printAfter && data && data.state) {
             try {
               printHtmlDocument(buildPrintDocument(t, data.state, selectedDate))
             } catch {
               if (aliveRef.current) setError(t('print.failed'))
             }
           }
-        } catch (err) {
-          if (aliveRef.current) setError((err && err.message) || t('print.saveFailed'))
-        } finally {
-          if (aliveRef.current) setSaving(false)
-        }
+        } catch (err) { /* persistPromptUpdates has already shown the error */ }
       }
 
       const showAutoError = Boolean(autoError) && missingEnIds.length > 0 && !translating
@@ -7776,7 +7857,7 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
             )
           ),
           h('button', {
-            type: 'button', className: 'dr-icon-button', onClick: requestClose, disabled: saving,
+            type: 'button', className: 'dr-icon-button', onClick: requestClose, disabled: closing || (saving && !autoSaving),
             'aria-label': t('action.close'), title: t('action.close'),
           }, h(Icon, { name: 'x', size: 18 }))
         ),
@@ -7789,6 +7870,9 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
               ),
               translating ? h('div', { className: 'dr-print-status is-info', role: 'status' },
                 h(Spinner, { small: true }), h('span', { className: 'dr-print-status-text' }, t('print.translating', { n: translatingCount }))
+              ) : null,
+              autoSaving ? h('div', { className: 'dr-print-status is-info', role: 'status' },
+                h(Spinner, { small: true }), h('span', { className: 'dr-print-status-text' }, t('print.autoSaving'))
               ) : null,
               notice ? h('div', { className: 'dr-print-status is-ok', role: 'status' },
                 h(Icon, { name: 'check', size: 14 }), h('span', { className: 'dr-print-status-text' }, notice)
@@ -7831,7 +7915,7 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
                       h('input', {
                         id: inputId, className: 'dr-print-input', type: 'text', value: row.value,
                         placeholder: row.subject === 'en' ? t('print.meaningPlaceholder') : t('print.pinyinPlaceholder'),
-                        autoComplete: 'off', spellCheck: false, disabled: saving,
+                        autoComplete: 'off', spellCheck: false, disabled: saving && !autoSaving,
                         onChange: (event) => changeValue(row, event.target.value),
                         'aria-invalid': issue ? 'true' : undefined,
                         'aria-describedby': issue ? `dr-print-issue-${index}` : undefined,
@@ -7859,13 +7943,13 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
         h('div', { className: 'dr-modal-foot dr-print-foot' },
           h('span', { className: 'dr-foot-note' }, h(Icon, { name: 'info', size: 13 }), h('span', null, t('print.hint'))),
           h('div', { className: 'dr-modal-foot-actions' },
-            h('button', { type: 'button', className: 'dr-button dr-button-ghost', onClick: requestClose, disabled: saving }, t('action.close')),
+            h('button', { type: 'button', className: 'dr-button dr-button-ghost', onClick: requestClose, disabled: closing || (saving && !autoSaving) }, t('action.close')),
             h('button', {
               type: 'button', className: 'dr-button dr-button-ghost dr-print-save', onClick: () => handleSave(false), disabled: !canSave,
-            }, saving ? h(Spinner, { small: true }) : h(Icon, { name: 'check', size: 15 }), h('span', null, saving ? t('print.saving') : t('print.saveOnly'))),
+            }, saving && !autoSaving ? h(Spinner, { small: true }) : h(Icon, { name: 'check', size: 15 }), h('span', null, saving && !autoSaving ? t('print.saving') : t('print.saveOnly'))),
             h('button', {
               type: 'button', className: 'dr-button dr-button-primary dr-print-action', onClick: () => handleSave(true), disabled: !canPrint, 'data-autofocus': 'true',
-            }, saving ? h(Spinner, { small: true }) : h(Icon, { name: 'printer', size: 15 }), h('span', null, t('print.action')))
+            }, saving && !autoSaving ? h(Spinner, { small: true }) : h(Icon, { name: 'printer', size: 15 }), h('span', null, t('print.action')))
           )
         )
       )
