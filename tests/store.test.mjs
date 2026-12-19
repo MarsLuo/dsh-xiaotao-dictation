@@ -227,4 +227,15 @@ await run('旧数据兼容：载入时把旧的周日到期日顺延到周一', 
   assert.equal(s.subjects.en.days['2026-01-04']?.tasks?.length ?? 0, 0)
 })
 
+await run('英语句子作为整条错词保存并独立排期', () => {
+  const store = new DictationStore({ dataDir: tmp(), timeZone: TZ, now: () => new Date(at('2026-01-01')) })
+  const r = store.addEntries('en', ['I like apples.', 'She goes to school by bus.', 'i like apples.'])
+  assert.equal(r.added.length, 2)
+  assert.equal(r.duplicates.length, 1)
+  const s = store.publicState()
+  assert.deepEqual(s.subjects.en.items.map((item) => item.text), ['I like apples.', 'She goes to school by bus.'])
+  assert.equal(s.subjects.en.days['2026-01-02'].tasks.length, 2)
+  assert.equal(s.subjects.en.items[0].nextDue, '2026-01-02')
+})
+
 console.log(`store tests done (${passed} passed)`)

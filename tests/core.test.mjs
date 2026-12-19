@@ -204,8 +204,19 @@ run('输入规范化与校验：中英文科目分开、中文不拆词、英文
   assert.equal(validateWordText('en', '苹果').ok, false)
   assert.equal(validateWordText('zh', 'apple').ok, false)
   assert.equal(validateWordText('zh', '苹果。').ok, true)
-  assert.equal(parseEntryText('en', 'apple, banana\norange').join('|'), 'apple|banana|orange')
+  assert.equal(parseEntryText('en', 'apple, banana\norange').join('|'), 'apple, banana|orange')
   assert.deepEqual(parseEntryText('zh', '春天，花朵；春天\n蜜蜂'), ['春天', '花朵', '蜜蜂'])
+})
+
+run('英语按 | 或换行分条，句子保留内部空格和标点', () => {
+  assert.deepEqual(
+    parseEntryText('en', 'I like apples.｜She goes to school by bus.\napple|beautiful|apple'),
+    ['I like apples.', 'She goes to school by bus.', 'apple', 'beautiful'],
+  )
+  assert.deepEqual(parseEntryText('en', 'Hello world'), ['Hello world'])
+  assert.deepEqual(parseEntryText('en', '  How are you?  |  |  Fine, thank you!  '), ['How are you?', 'Fine, thank you!'])
+  assert.equal(validateWordText('en', 'I like apples.').ok, true)
+  assert.deepEqual(parseEntryText('en', '苹果|banana'), ['banana'])
 })
 
 run('标签：最近错误（7 天内）与高频错误（累计 ≥2）', () => {
@@ -230,8 +241,17 @@ run('设置校验边界、时区日期与导入重建', () => {
   assert.equal(imported.summary.items, 1)
 })
 
-run('OCR 候选解析：英文逐词、中文保留连续词块', () => {
-  assert.deepEqual(candidatesFromOcr('en', { lines: [{ text: 'Apple, banana! red apple' }] }), ['Apple', 'banana', 'red'])
+run('OCR 候选解析：英文词表逐词、句子保留原文、中文保留连续词块', () => {
+  assert.deepEqual(candidatesFromOcr('en', { lines: [{ text: 'Apple banana red apple' }] }), ['Apple', 'banana', 'red'])
+  assert.deepEqual(candidatesFromOcr('en', { lines: [
+    { text: '1. I like apples.' },
+    { text: '2. She goes to school by bus.' },
+    { text: '3. Do you like music?' },
+    { text: '4. Mr. Li is my teacher.' },
+  ] }), ['I like apples.', 'She goes to school by bus.', 'Do you like music?', 'Mr. Li is my teacher.'])
+  assert.deepEqual(candidatesFromOcr('en', { lines: [{ text: 'I like apples. She likes bananas.' }] }), ['I like apples.', 'She likes bananas.'])
+  assert.deepEqual(candidatesFromOcr('en', { lines: [{ text: 'good morning | How are you?' }] }), ['good morning', 'How are you?'])
+  assert.deepEqual(candidatesFromOcr('en', { text: '1. apple\n2. banana' }), ['apple', 'banana'])
   assert.deepEqual(candidatesFromOcr('zh', { lines: [{ words: [{ text: '春天', x: 0, w: 30, h: 20 }, { text: '来了', x: 32, w: 30, h: 20 }, { text: '花朵', x: 120, w: 28, h: 20 }] }] }), ['春天来了', '花朵'])
   assert.deepEqual(candidatesFromOcr('zh', { lines: [{ words: [
     { text: '春', x: 51, w: 70, h: 69 }, { text: '天', x: 123, w: 70, h: 64 },

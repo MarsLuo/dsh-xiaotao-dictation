@@ -5,6 +5,41 @@ import { fileURLToPath } from 'node:url'
 import { cleanDisplayText, normalizeText, validateWordText } from './core.js'
 
 const PLUGIN_DIR = path.dirname(fileURLToPath(import.meta.url))
+const ENGLISH_WORD_PATTERN = /[A-Za-z]+(?:['’\-][A-Za-z]+)*/g
+const ENGLISH_ABBREVIATION = /\b(?:Mr|Mrs|Ms|Dr|Prof|St|Jr|Sr|vs|etc|e\.g|i\.e|U\.S|U\.K)\./gi
+
+function stripLeadingItemNumber(value) {
+  return String(value || '').replace(/^\s*\(?\d{1,3}\)?[.)、:：]\s*/, '').trim()
+}
+
+/**
+ * Split an OCR line into English entries while protecting common
+ * abbreviations from being mistaken for the end of a sentence.
+ */
+function splitEnglishLine(value) {
+  const clean = cleanDisplayText(value)
+  if (!clean) return []
+  if (clean.includes('|')) return clean.split('|').map(cleanDisplayText).filter(Boolean)
+  const guards = []
+  const guarded = clean.replace(ENGLISH_ABBREVIATION, (match) => {
+    guards.push(match)
+    return `\uE000${guards.length - 1}\uE001`
+  })
+  return guarded
+    .split(/(?<=[.!?]["'”’)\]]*)\s+/)
+    .map((part) => part.replace(/\uE000(\d+)\uE001/g, (_, index) => guards[Number(index)]).trim())
+    .filter(Boolean)
+}
+
+function looksLikeEnglishSentence(value) {
+  const clean = cleanDisplayText(value)
+  if (!clean) return false
+  if (clean.includes('|')) return true
+  // Ignore punctuation that belongs only to an abbreviation or a leading item
+  // number (for example "1. apple" is still a word list, not a sentence).
+  const withoutAbbreviations = clean.replace(ENGLISH_ABBREVIATION, '')
+  return /[A-Za-z]/.test(withoutAbbreviations) && /[.!?]/.test(withoutAbbreviations)
+}
 
 function localPowerShell() {
   if (process.env.DSH_DICTATION_POWERSHELL) return process.env.DSH_DICTATION_POWERSHELL
@@ -38,13 +73,30 @@ export function candidatesFromOcr(subject, payload) {
   const lines = Array.isArray(payload?.lines) ? payload.lines : []
   if (subject === 'en') {
     for (const line of lines) {
+      const rawText = String(line.text || (Array.isArray(line.words) ? line.words.map((w) => w.text).join(' ') : ''))
+      const content = stripLeadingItemNumber(cleanDisplayText(rawText))
+      if (looksLikeEnglishSentence(content)) {
+        // Printed/handwritten English exercises often mix short sentences and
+        // numbered word lists. Keep sentence punctuation and internal spaces
+        // intact; a literal | can also separate entries when OCR sees one.
+        for (const part of splitEnglishLine(content)) add(part)
+        continue
+      }
       const words = Array.isArray(line.words) && line.words.length
         ? line.words.map((w) => w.text).join(' ')
-        : String(line.text || '')
-      for (const m of words.match(/[A-Za-z]+(?:['’\-][A-Za-z]+)*/g) || []) add(m)
+        : rawText
+      for (const m of words.match(ENGLISH_WORD_PATTERN) || []) add(m)
     }
     if (!lines.length && payload?.text) {
-      for (const m of String(payload.text).match(/[A-Za-z]+(?:['’\-][A-Za-z]+)*/g) || []) add(m)
+      for (const rawLine of String(payload.text).split(/\r?\n/)) {
+        const content = stripLeadingItemNumber(cleanDisplayText(rawLine))
+        if (!content) continue
+        if (looksLikeEnglishSentence(content)) {
+          for (const part of splitEnglishLine(content)) add(part)
+        } else {
+          for (const m of content.match(ENGLISH_WORD_PATTERN) || []) add(m)
+        }
+      }
     }
     return candidates
   }
@@ -146,7 +198,7 @@ export async function ocrOnline({ filePath, mime, subject }) {
   const base64 = bytes.toString('base64')
   const subjectHint = subject === 'zh'
     ? '汉语生字词。保留词语和短语的完整文字，不要拆成单个汉字，不要纠错或判断对错。'
-    : '英文单词或短语。逐词提取，不要纠正拼写，不要加入无关内容。'
+    : '英文单词、短语或完整句子。逐项提取，每条按原文保留内部空格和标点，不要把句子拆成单词，不要纠正拼写，不要加入无关内容。'
   const prompt = [
     '你是 OCR 文字提取器，只负责提取图片中可见的文字，不判断对错、不解释。',
     `本次来源是：${subjectHint}`,

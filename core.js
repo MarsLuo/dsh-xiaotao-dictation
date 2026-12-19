@@ -8,7 +8,7 @@ import { normalizeMeaningZh, normalizePinyinOverride } from './prompts.js'
  */
 
 export const SUBJECTS = ['en', 'zh']
-export const SUBJECT_LABELS = { en: '英语单词', zh: '汉语生字词' }
+export const SUBJECT_LABELS = { en: '英语词句', zh: '汉语生字词' }
 
 // gaps[n] is the interval (in days) after the n-th correct review since the
 // most recent mistake. Step 0 is the wrong dictation itself, whose next review
@@ -121,7 +121,7 @@ export function validateWordText(subject, text) {
   if (!display) return { ok: false, message: '内容不能为空' }
   if ([...display].length > 80) return { ok: false, message: '单条内容不能超过 80 个字符' }
   if (/[\u0000-\u001F\u007F]/.test(display)) return { ok: false, message: '内容包含不可见控制字符' }
-  if (subject === 'en' && !/[A-Za-z]/.test(display)) return { ok: false, message: '英语单词需包含英文字母' }
+  if (subject === 'en' && !/[A-Za-z]/.test(display)) return { ok: false, message: '英语词句需包含英文字母' }
   if (subject === 'zh' && !/\p{Script=Han}/u.test(display)) return { ok: false, message: '汉语生字词需包含汉字' }
   return { ok: true, text: display, normalized: normalizeText(subject, display) }
 }
@@ -457,18 +457,22 @@ export function itemTags(item, today, timeZone, settings) {
 }
 
 export function parseEntryText(subject, raw) {
-  const input = String(raw ?? '').replace(/\r\n?/g, '\n')
+  const input = String(raw ?? '').normalize('NFKC').replace(/\r\n?/g, '\n')
   const chunks = []
+  if (subject === 'en') {
+    // English entries may be words, phrases, or complete sentences. Only a
+    // vertical bar or a new line separates entries; spaces, commas and all
+    // sentence punctuation inside an entry are kept as typed.
+    for (const part of input.split(/[|\n]+/)) {
+      const text = part.replace(/\s+/g, ' ').trim()
+      if (text) chunks.push(text)
+    }
+  }
   for (const line of input.split('\n')) {
     const normalizedSpaces = line.replace(/[\u3000\t]/g, ' ').trim()
     if (!normalizedSpaces) continue
     if (subject === 'en') {
-      // English entries may be words or short phrases on separate lines. Within
-      // a line, punctuation and whitespace separate individual words.
-      for (const part of normalizedSpaces.split(/[\s,，;；、。.!?！？]+/)) {
-        const t = part.replace(/^["'“”‘’()（）\[\]【】]+|["'“”‘’()（）\[\]【】]+$/g, '').trim()
-        if (t) chunks.push(t)
-      }
+      // Already collected above, one entry per pipe/new-line segment.
     } else {
       // Chinese is deliberately NOT split into individual characters. Each
       // line is one entry; comma/semicolon separators allow several entries.

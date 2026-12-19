@@ -67,7 +67,7 @@ export function checkMeaningZh(value, word) {
   if (!clean) return { ok: false, message: '中文释义不能为空，请填写后再打印。' }
   if (hasControlCharacter(clean)) return { ok: false, message: '中文释义里包含不可见控制字符' }
   if ([...clean].length > MAX_PROMPT_LENGTH) return { ok: false, message: `中文释义不能超过 ${MAX_PROMPT_LENGTH} 个字符` }
-  if (meaningRepeatsWord(clean, word)) return { ok: false, message: '中文释义里不能出现英语原词，请用中文提示。' }
+  if (meaningRepeatsWord(clean, word)) return { ok: false, message: '中文释义里不能出现英语词句，请用中文提示。' }
   if (/[A-Za-z]/.test(clean)) return { ok: false, message: '中文释义要用中文填写，不能出现英语字母。' }
   return { ok: true, value: clean }
 }

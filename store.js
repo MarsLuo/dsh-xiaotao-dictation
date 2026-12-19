@@ -239,7 +239,7 @@ export class DictationStore {
       const item = this.findItem(subject, raw.id)
       const field = raw.field
       if (subject === 'zh' && field !== 'pinyin') throw new UserError('生字只能保存拼音提示')
-      if (subject === 'en' && field !== 'meaning') throw new UserError('英语单词只能保存中文释义提示')
+      if (subject === 'en' && field !== 'meaning') throw new UserError('英语词句只能保存中文释义提示')
       if (subject === 'zh') {
         const res = checkPinyinOverride(raw.value)
         if (!res.ok) throw new UserError(`“${item.text}”的拼音：${res.message}`)
