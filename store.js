@@ -153,6 +153,28 @@ export class DictationStore {
     return item
   }
 
+  /**
+   * Remove a word first entered today, before any review has happened.
+   * Older words keep their history even when they are recorded wrong again.
+   */
+  deleteTodayEntry(subject, id) {
+    this.assertSubject(subject)
+    const item = this.findItem(subject, id)
+    const today = this.today()
+    const entryEvent = item.events.length === 1 ? item.events[0] : null
+    const isTodayEntry = dateInTZ(item.createdAt, this.timeZone) === today
+      && entryEvent && entryEvent.result === 'wrong'
+      && (entryEvent.date || dateInTZ(entryEvent.at, this.timeZone)) === today
+    if (!isTodayEntry) {
+      throw new UserError('只能删除今天新录入、尚未开始复习的词条。', 409)
+    }
+    const items = this.state.subjects[subject].items
+    const index = items.findIndex((x) => x.id === item.id)
+    items.splice(index, 1)
+    this.save()
+    return { id: item.id, subject, text: item.text }
+  }
+
   /** Add one or more wrong-word entries. Existing words reset their schedule. */
   addEntries(subject, entries, options = {}) {
     this.assertSubject(subject)

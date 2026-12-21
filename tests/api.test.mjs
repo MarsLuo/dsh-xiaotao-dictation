@@ -173,6 +173,42 @@ try {
     assert.equal(r.status, 200)
     assert.equal((await call('/state')).data.uploads.length, 0)
   })
+
+  await run('删除当天录入接口：孩子隔离、日历同步、重复删除与错误方法', async () => {
+    let state = (await call('/state')).data
+    const activeId = state.activeChildId
+    const otherId = state.children.find((child) => child.id !== activeId).id
+    const existingIds = state.subjects.en.items.map((item) => item.id)
+    const h = { 'x-dictation-child': activeId }
+    let r = await call('/entries', {
+      method: 'POST', headers: h, body: { subject: 'en', entries: ['temporary mistake', 'another mistake'] },
+    })
+    assert.equal(r.status, 200)
+    const [firstId, secondId] = r.data.result.added
+    assert.equal(r.data.state.subjects.en.items.length, existingIds.length + 2)
+    // 旧标签页带着另一个孩子的编号时不能删除当前孩子的词。
+    r = await call(`/entries/en/${firstId}`, { method: 'DELETE', headers: { 'x-dictation-child': otherId } })
+    assert.equal(r.status, 409)
+    assert.equal((await call('/state')).data.subjects.en.items.length, existingIds.length + 2)
+
+    r = await call(`/entries/en/${firstId}`, { method: 'DELETE', headers: h })
+    assert.equal(r.status, 200)
+    assert.deepEqual(r.data.removed, { id: firstId, subject: 'en', text: 'temporary mistake' })
+    state = r.data.state
+    assert.deepEqual(state.subjects.en.items.map((item) => item.id).sort(), [...existingIds, secondId].sort())
+    assert.equal(state.subjects.en.days[state.today].wrong.some((event) => event.id === firstId), false)
+    assert.equal(state.subjects.en.days[state.today].wrong.some((event) => event.id === secondId), true)
+    assert.equal(Object.values(state.subjects.en.days).some((day) => day.tasks.some((task) => task.id === firstId)), false)
+    assert.equal(Object.values(state.subjects.en.days).some((day) => day.tasks.some((task) => task.id === secondId)), true)
+    assert.equal(state.subjects.en.items.length, existingIds.length + 1)
+
+    r = await call(`/entries/en/${firstId}`, { method: 'DELETE', headers: h })
+    assert.equal(r.status, 404)
+    assert.match(r.data.error, /没有找到这个词条/)
+    r = await call(`/entries/en/${secondId}`, { method: 'GET', headers: h })
+    assert.equal(r.status, 405)
+    assert.match(r.data.error, /不支持这个操作/)
+  })
 } finally {
   await new Promise((resolve) => server.close(resolve))
   if (previous === undefined) delete process.env.DSH_DICTATION_DATA_DIR

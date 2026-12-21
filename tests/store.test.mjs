@@ -238,4 +238,65 @@ await run('英语句子作为整条错词保存并独立排期', () => {
   assert.equal(s.subjects.en.items[0].nextDue, '2026-01-02')
 })
 
+await run('删除今日新录入：词条、今日错词记录和未来复习计划一起移除', () => {
+  const clock = at('2026-01-01')
+  const dir = tmp()
+  const store = new DictationStore({ dataDir: dir, timeZone: TZ, now: () => new Date(clock) })
+  const { added } = store.addEntries('zh', ['春天', '花朵'])
+  const bytes = Buffer.from('photo-of-the-entry')
+  const upload = store.saveUpload({
+    subject: 'zh', filename: '听写照片.png', mime: 'image/png', dataBase64: bytes.toString('base64'),
+  })
+  const extra = store.addEntries('zh', ['蜜蜂'], { via: 'photo', uploadId: upload.id }).added[0]
+  let s = store.publicState()
+  assert.equal(s.subjects.zh.days['2026-01-01'].wrong.length, 3)
+  assert.equal(s.subjects.zh.days['2026-01-02'].tasks.length, 3)
+
+  const removed = store.deleteTodayEntry('zh', added[1])
+  assert.deepEqual(removed, { id: added[1], subject: 'zh', text: '花朵' })
+  s = store.publicState()
+  assert.deepEqual(s.subjects.zh.items.map((item) => item.text), ['春天', '蜜蜂'])
+  assert.deepEqual(s.subjects.zh.days['2026-01-01'].wrong.map((event) => event.id).sort(), [added[0], extra].sort())
+  assert.deepEqual(s.subjects.zh.days['2026-01-02'].tasks.map((task) => task.id).sort(), [added[0], extra].sort())
+  assert.equal(s.subjects.zh.items.some((item) => item.id === added[1]), false)
+  assert.equal(s.uploads.length, 1)
+  assert.equal(store.getUpload(upload.id).filePath && fs.existsSync(store.getUpload(upload.id).filePath), true)
+  assert.throws(() => store.deleteTodayEntry('zh', added[1]), (error) => error instanceof UserError && error.status === 404)
+
+  // 删除已落盘，重新载入不会把词或计划带回来，原照片仍在。
+  const reloaded = new DictationStore({ dataDir: dir, timeZone: TZ, now: () => new Date(clock) })
+  assert.deepEqual(reloaded.publicState().subjects.zh.items.map((item) => item.text), ['春天', '蜜蜂'])
+  assert.equal(reloaded.getUpload(upload.id) !== null, true)
+  // 同一词条仍被相册照片记录引用，但删除词条不会移除照片。
+  assert.equal(reloaded.deleteTodayEntry('zh', extra).id, extra)
+  assert.equal(reloaded.publicState().uploads.length, 1)
+})
+
+await run('删除期限仅限当天：跨天或旧词今天重录都不允许删除', () => {
+  let clock = at('2026-01-01')
+  const store = new DictationStore({ dataDir: tmp(), timeZone: TZ, now: () => new Date(clock) })
+  const apple = store.addEntries('en', ['apple']).added[0]
+  const banana = store.addEntries('en', ['banana']).added[0]
+
+  clock = at('2026-01-02')
+  assert.throws(
+    () => store.deleteTodayEntry('en', apple),
+    (error) => error instanceof UserError && error.status === 409 && /只能删除今天新录入/.test(error.message),
+  )
+  // 旧词今天再次答错，只新增一条事件，不能整词删除而抹掉历史。
+  store.markResult('en', apple, 'wrong')
+  assert.equal(store.publicState().subjects.en.items.find((item) => item.id === apple).events.length, 2)
+  assert.throws(() => store.deleteTodayEntry('en', apple), (error) => error instanceof UserError && error.status === 409)
+  // banana 创建于昨天，即使今天没有新事件，也过了可删除的日期。
+  assert.throws(() => store.deleteTodayEntry('en', banana), (error) => error instanceof UserError && error.status === 409)
+
+  const cherry = store.addEntries('en', ['cherry']).added[0]
+  assert.equal(store.deleteTodayEntry('en', cherry).id, cherry)
+  assert.equal(store.publicState().subjects.en.items.some((item) => item.id === cherry), false)
+  // 保留旧词与它的两条历史事件。
+  assert.equal(store.publicState().subjects.en.items.find((item) => item.id === apple).events.length, 2)
+  assert.throws(() => store.deleteTodayEntry('fr', apple), (error) => error instanceof UserError && error.status === 400)
+  assert.throws(() => store.deleteTodayEntry('en', 'no-such-id'), (error) => error instanceof UserError && error.status === 404)
+})
+
 console.log(`store tests done (${passed} passed)`)

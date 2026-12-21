@@ -18,8 +18,7 @@ window.__ModuleLoader__.load({
     const IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/bmp', 'image/gif', 'image/tiff'])
 
     // Styling is embedded so the single-file web bundle has no separate asset request.
-    const STYLE_TEXT = String.raw`
-/* 听写记忆本 · 独立样式，全部作用域限定在 dr- 前缀内 */
+    const STYLE_TEXT = String.raw`/* 听写记忆本 · 独立样式，全部作用域限定在 dr- 前缀内 */
 
 .dr-app,
 .dr-modal-layer,
@@ -1069,6 +1068,19 @@ window.__ModuleLoader__.load({
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+}
+
+.dr-wrong-delete {
+  width: 26px;
+  height: 26px;
+  margin: -2px -2px 0 0;
+  color: var(--dr-ink-3);
+}
+
+.dr-wrong-delete:hover:not(:disabled) {
+  border-color: var(--dr-danger-line);
+  background: var(--dr-danger-soft);
+  color: var(--dr-danger);
 }
 
 .dr-wrong-wordline {
@@ -5298,6 +5310,10 @@ window.__ModuleLoader__.load({
       'day.wrongAt': '{time}',
       'day.a11yDateNav': '切换查看的日期',
       'day.print': '打印听写单',
+      'day.deleteToday': '删除今天录入的错词',
+      'day.deleteAria': '删除今天录入的“{word}”',
+      'day.deleteConfirm': '确定删除今天录入的“{word}”吗？\n\n将删除这个词条、今天的错词记录和它的未来复习安排，且无法恢复。其他词不受影响。',
+      'toast.entryDeleted': '已删除今天的录入：{word}',
       'print.title': '打印听写单',
       'print.subtitle': '校对 {date} 的拼音和中文释义，保存后再打印。',
       'print.previewTitle': '听写单打印预览',
@@ -5631,6 +5647,10 @@ window.__ModuleLoader__.load({
       'day.wrongAt': '{time}',
       'day.a11yDateNav': 'Change the day being viewed',
       'day.print': 'Print sheet',
+      'day.deleteToday': 'Delete this word entered today',
+      'day.deleteAria': 'Delete “{word}” entered today',
+      'day.deleteConfirm': 'Delete “{word}”, entered today?\n\nThis removes the word, today’s mistake record, and its future reviews. It cannot be undone. Other words are not affected.',
+      'toast.entryDeleted': 'Deleted today’s entry: {word}',
       'print.title': 'Print dictation sheet',
       'print.subtitle': 'Check the pinyin and Chinese meanings for {date}, save, then print.',
       'print.previewTitle': 'Print preview of the dictation sheet',
@@ -6104,6 +6124,13 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
         return `${pick('year')}-${pick('month')}-${pick('day')}`
       } catch { return String(iso || '').slice(0, 10) }
     }
+    function isTodayNewEntry(item, today, timeZone) {
+      if (!item || !Array.isArray(item.events) || item.events.length !== 1) return false
+      const event = item.events[0]
+      if (!event || event.result !== 'wrong') return false
+      return dateOfIso(item.createdAt, timeZone) === today
+        && (event.date || dateOfIso(event.at, timeZone)) === today
+    }
     function normalizeForCompare(subject, text) {
       const normalized = String(text || '').normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/\s+/g, ' ').trim()
       return subject === 'en' ? normalized.toLowerCase() : normalized.replace(/\s+/g, '').toLowerCase()
@@ -6539,7 +6566,7 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
 
     function DayPanel(props) {
       const {
-        selectedDate, today, state, t, busyTask, onReview, onAdd, onSelect, onViewPhoto, onPrint,
+        selectedDate, today, state, t, busyTask, busyDelete, onReview, onDelete, onAdd, onSelect, onViewPhoto, onPrint,
       } = props
       const isToday = selectedDate === today
       const itemsById = useMemo(() => {
@@ -6621,13 +6648,13 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
           ),
           showActions ? h('div', { className: 'dr-task-actions' },
             h('button', {
-              type: 'button', className: 'dr-result-button is-correct', disabled: !!busyTask,
+              type: 'button', className: 'dr-result-button is-correct', disabled: !!busyTask || !!busyDelete,
               'aria-label': t('day.taskAriaCorrect', { word: item.text }),
               onClick: () => onReview(subject, task.id, 'correct'),
             }, busyResult === 'correct' ? h(Spinner, { small: true }) : h(Icon, { name: 'check', size: 15, strokeWidth: 2.3 }),
               h('span', null, busyResult === 'correct' ? t('day.saving') : t('day.actionCorrect'))),
             h('button', {
-              type: 'button', className: 'dr-result-button is-wrong', disabled: !!busyTask,
+              type: 'button', className: 'dr-result-button is-wrong', disabled: !!busyTask || !!busyDelete,
               'aria-label': t('day.taskAriaWrong', { word: item.text }),
               onClick: () => onReview(subject, task.id, 'wrong'),
             }, busyResult === 'wrong' ? h(Spinner, { small: true }) : h(Icon, { name: 'x', size: 15, strokeWidth: 2.3 }),
@@ -6669,6 +6696,8 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
             wrong.length ? h('ul', { className: 'dr-wrong-list' },
               wrong.map(({ subject, event, item }) => {
                 const upload = event.uploadId ? uploadsById.get(event.uploadId) : null
+                const canDelete = isToday && isTodayNewEntry(item, today, state.timezone)
+                const deleting = canDelete && busyDelete && busyDelete.subject === subject && busyDelete.id === item.id
                 return h('li', { key: event.eventId || `${subject}:${event.id}:${event.at}`, className: 'dr-wrong-row' },
                   h(SubjectBadge, { subject, t, small: true }),
                   h('div', { className: 'dr-wrong-main' },
@@ -6684,7 +6713,14 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
                         type: 'button', className: 'dr-photo-link', onClick: () => onViewPhoto(upload),
                       }, h(Icon, { name: 'image', size: 12 }), h('span', null, t('vocab.eventPhoto'))) : null
                     )
-                  )
+                  ),
+                  canDelete ? h('button', {
+                    type: 'button', className: 'dr-icon-button dr-icon-button-sm dr-wrong-delete',
+                    disabled: !!busyTask || !!busyDelete,
+                    'aria-label': t('day.deleteAria', { word: item.text }),
+                    title: t('day.deleteToday'),
+                    onClick: () => onDelete(subject, item),
+                  }, deleting ? h(Spinner, { small: true }) : h(Icon, { name: 'trash', size: 14 })) : null
                 )
               })
             ) : h(EmptyState, {
@@ -8262,12 +8298,14 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
       const [photo, setPhoto] = useState(null)
       const [printDate, setPrintDate] = useState('')
       const [busyTask, setBusyTask] = useState(null)
+      const [busyDelete, setBusyDelete] = useState(null)
       const [toast, setToast] = useState(null)
 
       const stateRef = useRef(null)
       const selectedDateRef = useRef('')
       const viewMonthRef = useRef('')
       const busyTaskRef = useRef(null)
+      const busyDeleteRef = useRef(null)
       const refreshingRef = useRef(false)
       const switchingRef = useRef(false)
       const epochRef = useRef(0)
@@ -8277,6 +8315,7 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
       selectedDateRef.current = selectedDate
       viewMonthRef.current = viewMonth
       busyTaskRef.current = busyTask
+      busyDeleteRef.current = busyDelete
       modalOpenRef.current = !!(showEntry || showSettings || showChildren || photo || printDate)
 
       function applyFreshState(next) {
@@ -8337,7 +8376,7 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
       useEffect(() => {
         function refreshIfIdle() {
           if (document.visibilityState !== 'visible') return
-          if (!stateRef.current || modalOpenRef.current || busyTaskRef.current || switchingRef.current) return
+          if (!stateRef.current || modalOpenRef.current || busyTaskRef.current || busyDeleteRef.current || switchingRef.current) return
           loadState(true)
         }
         const timer = window.setInterval(refreshIfIdle, 60000)
@@ -8378,7 +8417,7 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
       }
 
       async function handleSwitchChild(child) {
-        if (!child || switchingRef.current || busyTaskRef.current) return
+        if (!child || switchingRef.current || busyTaskRef.current || busyDeleteRef.current) return
         const before = stateRef.current
         if (!before || !child.id || child.id === before.activeChildId) return
         switchingRef.current = true
@@ -8418,7 +8457,7 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
       }
 
       async function handleReview(subject, id, result) {
-        if (busyTaskRef.current || switchingRef.current) return
+        if (busyTaskRef.current || busyDeleteRef.current || switchingRef.current) return
         const before = stateRef.current
         const item = before && before.subjects[subject].items.find((entry) => entry.id === id)
         const task = { subject, id, result }
@@ -8440,6 +8479,30 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
         } finally {
           busyTaskRef.current = null
           setBusyTask(null)
+        }
+      }
+
+      async function handleDeleteEntry(subject, item) {
+        if (!item || busyDeleteRef.current || busyTaskRef.current || switchingRef.current) return
+        const before = stateRef.current
+        if (!before || !before.activeChildId) return
+        if (!window.confirm(t('day.deleteConfirm', { word: item.text }))) return
+        if (busyDeleteRef.current || busyTaskRef.current || switchingRef.current) return
+        const target = { subject, id: item.id }
+        busyDeleteRef.current = target
+        setBusyDelete(target)
+        try {
+          const data = await apiFetch(`/entries/${subject}/${encodeURIComponent(item.id)}`, {
+            method: 'DELETE', childId: before.activeChildId,
+          })
+          if (data && data.state) applyFreshState(data.state)
+          if (data && data.removed) showToast('success', t('toast.entryDeleted', { word: data.removed.text || item.text }))
+        } catch (error) {
+          showToast('error', errorText(error, t))
+          loadState(true)
+        } finally {
+          busyDeleteRef.current = null
+          setBusyDelete(null)
         }
       }
 
@@ -8541,8 +8604,8 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
               activeChildId: state.activeChildId,
               t,
               onSwitch: handleSwitchChild,
-              onManage: () => { if (!busyTaskRef.current && !switchingRef.current) setShowChildren(true) },
-              disabled: switching || !!busyTask,
+              onManage: () => { if (!busyTaskRef.current && !busyDeleteRef.current && !switchingRef.current) setShowChildren(true) },
+              disabled: switching || !!busyTask || !!busyDelete,
               switching,
             }),
             refreshError ? h('div', { className: 'dr-refresh-banner', role: 'status' },
@@ -8560,7 +8623,7 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
                   onGoToday: goToday,
                 }),
                 h(DayPanel, {
-                  selectedDate, today: state.today, state, t, busyTask, onReview: handleReview,
+                  selectedDate, today: state.today, state, t, busyTask, busyDelete, onReview: handleReview, onDelete: handleDeleteEntry,
                   onAdd: () => setShowEntry(true), onSelect: selectDate, onViewPhoto: setPhoto,
                   onPrint: () => setPrintDate(selectedDate),
                 })

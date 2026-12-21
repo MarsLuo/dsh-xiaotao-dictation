@@ -1050,6 +1050,19 @@
   min-width: 0;
 }
 
+.dr-wrong-delete {
+  width: 26px;
+  height: 26px;
+  margin: -2px -2px 0 0;
+  color: var(--dr-ink-3);
+}
+
+.dr-wrong-delete:hover:not(:disabled) {
+  border-color: var(--dr-danger-line);
+  background: var(--dr-danger-soft);
+  color: var(--dr-danger);
+}
+
 .dr-wrong-wordline {
   display: flex;
   flex-wrap: wrap;

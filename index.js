@@ -153,6 +153,17 @@ export function apply(ctx) {
         return
       }
 
+      const entryMatch = rel.match(/^\/entries\/(en|zh)\/([A-Za-z0-9-]+)$/)
+      if (entryMatch) {
+        if (method !== 'DELETE') {
+          sendJson(res, 405, { error: '不支持这个操作' })
+          return
+        }
+        const removed = db.deleteTodayEntry(entryMatch[1], entryMatch[2])
+        sendJson(res, 200, { ok: true, removed, state: ws.publicState() })
+        return
+      }
+
       if (rel === '/review' && method === 'POST') {
         const body = await readJson(req, JSON_LIMIT)
         if (typeof body.id !== 'string') throw new UserError('缺少词条编号')
