@@ -5315,7 +5315,7 @@ window.__ModuleLoader__.load({
       'day.deleteConfirm': '确定删除今天录入的“{word}”吗？\n\n将删除这个词条、今天的错词记录和它的未来复习安排，且无法恢复。其他词不受影响。',
       'toast.entryDeleted': '已删除今天的录入：{word}',
       'print.title': '打印听写单',
-      'print.subtitle': '校对 {date} 的拼音和中文释义，保存后再打印。',
+      'print.subtitle': '校对 {date} 的拼音和中文释义，保存后会在浏览器中打开打印预览。',
       'print.previewTitle': '听写单打印预览',
       'print.eyebrow': '每日听写 · 复习清单',
       'print.heading': '每日听写单',
@@ -5334,8 +5334,10 @@ window.__ModuleLoader__.load({
       'print.saveOnly': '保存校对',
       'print.saving': '正在保存…',
       'print.unsavedLabel': '未保存',
-      'print.hint': '打印纸只显示提示和书写横线，不显示原词。有效的校对会自动保存在本机，关闭前也会先保存。',
-      'print.failed': '没有打开打印窗口，请重试。',
+      'print.hint': '打印纸只显示提示和书写横线，不显示原词。点“保存并打印”会用默认浏览器打开带打印预览的打印页面；有效校对会自动保存在本机，关闭前也会先保存。',
+      'print.failed': '没有打开浏览器打印预览，请重试。',
+      'print.previewOpening': '正在打开打印预览…',
+      'print.previewOpened': '已打开浏览器打印预览，确认打印机、纸张和页边距后即可打印。',
       'print.docTitle': '听写单 · {date}',
       'print.childMissing': '未命名',
       'print.editorTitle': '校对提示',
@@ -5652,7 +5654,7 @@ window.__ModuleLoader__.load({
       'day.deleteConfirm': 'Delete “{word}”, entered today?\n\nThis removes the word, today’s mistake record, and its future reviews. It cannot be undone. Other words are not affected.',
       'toast.entryDeleted': 'Deleted today’s entry: {word}',
       'print.title': 'Print dictation sheet',
-      'print.subtitle': 'Check the pinyin and Chinese meanings for {date}, save, then print.',
+      'print.subtitle': 'Check the pinyin and Chinese meanings for {date}; saving opens a print preview in your browser.',
       'print.previewTitle': 'Print preview of the dictation sheet',
       'print.eyebrow': 'DAILY DICTATION · REVIEW LIST',
       'print.heading': 'Daily Dictation Sheet',
@@ -5671,8 +5673,10 @@ window.__ModuleLoader__.load({
       'print.saveOnly': 'Save prompts',
       'print.saving': 'Saving…',
       'print.unsavedLabel': 'Unsaved',
-      'print.hint': 'The printed sheet shows only prompts and writing lines, never the original words. Valid edits are auto-saved on this device, including before closing.',
-      'print.failed': 'Couldn’t open the print window. Please try again.',
+      'print.hint': 'The sheet shows only prompts and writing lines, never the original words. “Save & print” opens a print preview in your default browser; valid edits are still auto-saved on this device.',
+      'print.failed': 'Couldn’t open the browser print preview. Please try again.',
+      'print.previewOpening': 'Opening print preview…',
+      'print.previewOpened': 'Print preview opened in your browser. Check the printer, paper, and margins, then print.',
       'print.docTitle': 'Dictation sheet · {date}',
       'print.childMissing': 'Unnamed',
       'print.editorTitle': 'Check the prompts',
@@ -6075,34 +6079,15 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
 </body>
 </html>`
     }
-    function printHtmlDocument(html) {
-      const frame = document.createElement('iframe')
-      frame.setAttribute('aria-hidden', 'true')
-      frame.tabIndex = -1
-      frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:760px;height:1000px;border:0;opacity:0;pointer-events:none;'
-      document.body.appendChild(frame)
-      let cleaned = false
-      const cleanup = () => {
-        if (cleaned) return
-        cleaned = true
-        if (frame.parentNode) frame.parentNode.removeChild(frame)
-        window.clearTimeout(fallback)
-      }
-      const fallback = window.setTimeout(cleanup, 60000)
-      try {
-        const win = frame.contentWindow
-        const doc = win && win.document
-        if (!win || !doc) throw new Error('Print frame unavailable')
-        win.addEventListener('afterprint', cleanup, { once: true })
-        doc.open()
-        doc.write(html)
-        doc.close()
-        win.focus()
-        win.print()
-      } catch (error) {
-        cleanup()
-        throw error
-      }
+    async function openBrowserPrintPreview(html, childId) {
+      // The DSH desktop shell runs on Electron, whose native print dialog
+      // cannot show a page preview. The host writes the self-contained sheet
+      // to a local temp file and opens it in the default browser instead.
+      const data = await apiFetch('/print/preview', {
+        method: 'POST', childId, body: JSON.stringify({ html }),
+      })
+      if (!data || !data.ok) throw new Error('打印预览没有打开，请重试。')
+      return data
     }
     function monthHeading(value, t) {
       const [y, m] = value.split('-').map(Number)
@@ -7659,8 +7644,10 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
       const [saving, setSaving] = useState(false)
       const [autoSaving, setAutoSaving] = useState(false)
       const [closing, setClosing] = useState(false)
+      const [openingPreview, setOpeningPreview] = useState(false)
       const autoAttemptedRef = useRef(false)
       const savingRef = useRef(false)
+      const openingPreviewRef = useRef(false)
       const autoFailedRef = useRef('')
       const aliveRef = useRef(true)
       const tasks = printTasksForDate(state, selectedDate)
@@ -7687,8 +7674,8 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
         .map((task) => task.item.id)
       const html = useMemo(() => buildPrintDocument(t, state, selectedDate, new Map(rows.map((row) => [row.key, row.value]))),
         [t, state, selectedDate, edited])
-      const canSave = dirtyRows.length > 0 && invalidDirtyRows.length === 0 && !saving && !translating
-      const canPrint = unresolvedRows.length === 0 && !saving && !translating
+      const canSave = dirtyRows.length > 0 && invalidDirtyRows.length === 0 && !saving && !translating && !openingPreview
+      const canPrint = unresolvedRows.length === 0 && !saving && !translating && !openingPreview
 
       useEffect(() => {
         aliveRef.current = true
@@ -7757,6 +7744,7 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
 
       function requestClose() {
         if (closing) return
+        if (openingPreview) return
         if (saving && !autoSaving) return
         if (saving || validDirtyRows.length > 0) {
           // Close after pending valid edits are safely stored. Closing is
@@ -7843,8 +7831,25 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
         }
       }
 
+      async function handleOpenPreview(printHtml, childId) {
+        if (openingPreviewRef.current) return
+        openingPreviewRef.current = true
+        setOpeningPreview(true)
+        setError('')
+        setNotice('')
+        try {
+          await openBrowserPrintPreview(printHtml, childId)
+          if (aliveRef.current) setNotice(t('print.previewOpened'))
+        } catch (err) {
+          if (aliveRef.current) setError((err && err.message) || t('print.failed'))
+        } finally {
+          openingPreviewRef.current = false
+          if (aliveRef.current) setOpeningPreview(false)
+        }
+      }
+
       async function handleSave(printAfter) {
-        if (saving || savingRef.current) return
+        if (saving || openingPreview || savingRef.current) return
         setError('')
         setNotice('')
         if (printAfter && translating) {
@@ -7861,21 +7866,13 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
         }
         if (!dirtyRows.length) {
           if (!printAfter) return
-          try {
-            printHtmlDocument(buildPrintDocument(t, state, selectedDate))
-          } catch {
-            setError(t('print.failed'))
-          }
+          await handleOpenPreview(buildPrintDocument(t, state, selectedDate), state.activeChildId)
           return
         }
         try {
           const data = await persistPromptUpdates(dirtyRows, 'manual')
           if (printAfter && data && data.state) {
-            try {
-              printHtmlDocument(buildPrintDocument(t, data.state, selectedDate))
-            } catch {
-              if (aliveRef.current) setError(t('print.failed'))
-            }
+            await handleOpenPreview(buildPrintDocument(t, data.state, selectedDate), data.state.activeChildId)
           }
         } catch (err) { /* persistPromptUpdates has already shown the error */ }
       }
@@ -7893,7 +7890,7 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
             )
           ),
           h('button', {
-            type: 'button', className: 'dr-icon-button', onClick: requestClose, disabled: closing || (saving && !autoSaving),
+            type: 'button', className: 'dr-icon-button', onClick: requestClose, disabled: closing || openingPreview || (saving && !autoSaving),
             'aria-label': t('action.close'), title: t('action.close'),
           }, h(Icon, { name: 'x', size: 18 }))
         ),
@@ -7979,13 +7976,14 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
         h('div', { className: 'dr-modal-foot dr-print-foot' },
           h('span', { className: 'dr-foot-note' }, h(Icon, { name: 'info', size: 13 }), h('span', null, t('print.hint'))),
           h('div', { className: 'dr-modal-foot-actions' },
-            h('button', { type: 'button', className: 'dr-button dr-button-ghost', onClick: requestClose, disabled: closing || (saving && !autoSaving) }, t('action.close')),
+            h('button', { type: 'button', className: 'dr-button dr-button-ghost', onClick: requestClose, disabled: closing || openingPreview || (saving && !autoSaving) }, t('action.close')),
             h('button', {
               type: 'button', className: 'dr-button dr-button-ghost dr-print-save', onClick: () => handleSave(false), disabled: !canSave,
             }, saving && !autoSaving ? h(Spinner, { small: true }) : h(Icon, { name: 'check', size: 15 }), h('span', null, saving && !autoSaving ? t('print.saving') : t('print.saveOnly'))),
             h('button', {
               type: 'button', className: 'dr-button dr-button-primary dr-print-action', onClick: () => handleSave(true), disabled: !canPrint, 'data-autofocus': 'true',
-            }, saving && !autoSaving ? h(Spinner, { small: true }) : h(Icon, { name: 'printer', size: 15 }), h('span', null, t('print.action')))
+            }, (saving && !autoSaving) || openingPreview ? h(Spinner, { small: true }) : h(Icon, { name: 'printer', size: 15 }),
+              h('span', null, openingPreview ? t('print.previewOpening') : t('print.action')))
           )
         )
       )

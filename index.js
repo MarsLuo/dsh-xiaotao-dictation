@@ -3,6 +3,7 @@ import { recognizeImage } from './ocr.js'
 import { UserError } from './store.js'
 import { DictationWorkspace } from './workspace.js'
 import { translateMeanings } from './translate.js'
+import { writePrintPreviewFile, openWithDefaultApplication } from './print-preview.js'
 
 export const name = 'dictation-review'
 export const inject = ['webServer']
@@ -219,6 +220,37 @@ export function apply(ctx) {
         return
       }
 
+      // The DSH desktop shell runs on Electron, whose native print dialog does
+      // not render a page preview. Hand the print-ready HTML to the default
+      // browser instead, where the user gets the familiar print preview before
+      // choosing a printer. The temporary file is local to this computer.
+      if (rel === '/print/preview' && method === 'POST') {
+        const body = await readJson(req, JSON_LIMIT)
+        let filePath
+        try {
+          filePath = writePrintPreviewFile(body?.html)
+        } catch (error) {
+          throw new UserError(error?.message || '打印页面内容无效。', 400)
+        }
+        try {
+          let opened = false
+          const desktopFiles = optionalService('desktopFiles')
+          if (desktopFiles && typeof desktopFiles.open === 'function') {
+            try {
+              await desktopFiles.open({ path: filePath })
+              opened = true
+            } catch (error) {
+              console.warn('[dictation-review] 内置文件打开方式不可用，改用系统默认浏览器：', error)
+            }
+          }
+          if (!opened) await openWithDefaultApplication(filePath)
+        } catch (error) {
+          throw new UserError(`无法打开浏览器打印预览：${String(error?.message || error).slice(0, 200)}`, 500)
+        }
+        sendJson(res, 200, { ok: true })
+        return
+      }
+
       if (rel === '/uploads' && method === 'POST') {
         const body = await readJson(req, UPLOAD_LIMIT)
         const meta = db.saveUpload(body)
@@ -301,7 +333,7 @@ export function apply(ctx) {
       // Known paths with the wrong method get a useful 405; unknown paths stay 404.
       const known = new Set([
         '/state', '/entries', '/review', '/settings', '/uploads', '/backup', '/backup/restore',
-        '/children', '/children/select', '/print/prompts', '/print/meanings',
+        '/children', '/children/select', '/print/prompts', '/print/meanings', '/print/preview',
       ])
       if (known.has(rel) || uploadMatch || childMatch || childResetMatch) {
         sendJson(res, 405, { error: '不支持这个操作' })

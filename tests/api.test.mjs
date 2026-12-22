@@ -7,13 +7,17 @@ import { apply } from '../index.js'
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dictation-api-test-'))
 const previous = process.env.DSH_DICTATION_DATA_DIR
+const previousPrintDir = process.env.DSH_DICTATION_PRINT_DIR
 process.env.DSH_DICTATION_DATA_DIR = dir
 process.env.DSH_DICTATION_TZ = 'Asia/Shanghai'
+process.env.DSH_DICTATION_PRINT_DIR = path.join(dir, 'print-preview')
 
 let handler = null
+const openedPreviews = []
 const ctx = {
   effect(fn) { fn() },
   webServer: { register(route) { handler = route.handler } },
+  desktopFiles: { async open(request) { openedPreviews.push(request.path) } },
 }
 apply(ctx)
 assert.equal(typeof handler, 'function')
@@ -209,10 +213,42 @@ try {
     assert.equal(r.status, 405)
     assert.match(r.data.error, /不支持这个操作/)
   })
+
+  await run('打印预览接口：当前孩子校验、HTML 校验、临时文件与自动打印脚本', async () => {
+    const state = (await call('/state')).data
+    const activeId = state.activeChildId
+    const otherId = state.children.find((child) => child.id !== activeId).id
+    const h = { 'x-dictation-child': activeId }
+    const sheet = '<!DOCTYPE html>\n<html><head><meta charset="utf-8"><title>听写单</title></head><body><main>中文释义提示</main></body></html>'
+    let r = await call('/print/preview', { method: 'POST', headers: { 'x-dictation-child': otherId }, body: { html: sheet } })
+    assert.equal(r.status, 409)
+    assert.equal(openedPreviews.length, 0)
+    r = await call('/print/preview', { method: 'POST', headers: h, body: { html: sheet } })
+    assert.equal(r.status, 200)
+    assert.equal(r.data.ok, true)
+    assert.equal(openedPreviews.length, 1)
+    const opened = openedPreviews[0]
+    assert.equal(path.dirname(opened), process.env.DSH_DICTATION_PRINT_DIR)
+    assert.match(path.basename(opened), /^dictation-\d+-[a-f0-9]+\.html$/)
+    const written = fs.readFileSync(opened, 'utf8')
+    assert.match(written, /中文释义提示/)
+    assert.match(written, /window\.print\(\)/)
+    assert.equal((written.match(/<script>/g) || []).length, 1)
+    fs.rmSync(path.join(dir, 'print-preview'), { recursive: true, force: true })
+    r = await call('/print/preview', { method: 'POST', headers: h, body: { html: '<p>not a sheet</p>' } })
+    assert.equal(r.status, 400)
+    assert.match(r.data.error, /打印页面内容无效/)
+    assert.equal(openedPreviews.length, 1, 'HTML 无效时不应尝试打开文件')
+    r = await call('/print/preview', { method: 'GET', headers: h })
+    assert.equal(r.status, 405)
+    assert.match(r.data.error, /不支持这个操作/)
+  })
 } finally {
   await new Promise((resolve) => server.close(resolve))
   if (previous === undefined) delete process.env.DSH_DICTATION_DATA_DIR
   else process.env.DSH_DICTATION_DATA_DIR = previous
+  if (previousPrintDir === undefined) delete process.env.DSH_DICTATION_PRINT_DIR
+  else process.env.DSH_DICTATION_PRINT_DIR = previousPrintDir
 }
 
 console.log(`api tests done (${passed} passed)`)

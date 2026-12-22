@@ -59,8 +59,12 @@ await run('打印校对：客户端接口路径不重复拼接 API 前缀', () =
   const source = fs.readFileSync(new URL('../client.js', import.meta.url), 'utf8')
   assert.match(source, /apiFetch\('\/print\/meanings'/)
   assert.match(source, /apiFetch\('\/print\/prompts'/)
+  assert.match(source, /apiFetch\('\/print\/preview'/)
   // apiFetch() already prepends API; a second `${API}` produces a 404.
   assert.doesNotMatch(source, /apiFetch\(\s*`\$\{API\}/)
+  // The Electron print dialog cannot show a preview; printing goes through
+  // the browser preview endpoint rather than calling window.print() in DSH.
+  assert.doesNotMatch(source, /printHtmlDocument|\.print\(\)/)
 })
 
 await run('打印提示：保存、恢复自动拼音、持久化且不影响复习计划', () => {
