@@ -4,6 +4,8 @@ import http from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
 import { apply } from '../index.js'
+import { addDays, addDictationDays, dateInTZ } from '../core.js'
+import { DictationStore } from '../store.js'
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dictation-api-test-'))
 const previous = process.env.DSH_DICTATION_DATA_DIR
@@ -212,6 +214,73 @@ try {
     r = await call(`/entries/en/${secondId}`, { method: 'GET', headers: h })
     assert.equal(r.status, 405)
     assert.match(r.data.error, /不支持这个操作/)
+  })
+
+  await run('补录接口：孩子隔离、仅昨日漏做、答对从今天排期与错误方法', async () => {
+    const now = new Date()
+    const today = dateInTZ(now, 'Asia/Shanghai')
+    const yesterday = addDays(today, -1)
+    const dayBefore = addDays(today, -2)
+    const yesterdayIsSunday = new Date(`${yesterday}T12:00:00Z`).getUTCDay() === 0
+    // Build a real backup whose single word was due yesterday relative to the
+    // server's real clock. This avoids changing production clock behavior.
+    let clock = `${dayBefore}T19:00:00+08:00`
+    const fixture = new DictationStore({
+      dataDir: fs.mkdtempSync(path.join(os.tmpdir(), 'dictation-api-backfill-')),
+      timeZone: 'Asia/Shanghai',
+      now: () => new Date(clock),
+    })
+    const word = yesterdayIsSunday ? '春天' : 'backfill test'
+    const subject = yesterdayIsSunday ? 'zh' : 'en'
+    fixture.addEntries(subject, [word])
+    const backup = fixture.exportBackup()
+    const imported = await call('/backup/restore', { method: 'POST', body: backup })
+    assert.equal(imported.status, 200)
+    const importedId = imported.data.state.subjects[subject].items[0].id
+
+    let state = (await call('/state')).data
+    const activeId = state.activeChildId
+    const otherId = state.children.find((child) => child.id !== activeId).id
+    const h = { 'x-dictation-child': activeId }
+    assert.equal(state.yesterday, yesterday)
+    if (yesterdayIsSunday) {
+      assert.equal(state.subjects[subject].days[yesterday], undefined)
+      const refused = await call('/review/backfill', {
+        method: 'POST', headers: h, body: { subject, id: importedId, result: 'correct' },
+      })
+      assert.equal(refused.status, 409)
+      assert.match(refused.data.error, /只能补录昨天/)
+    } else {
+      state = (await call('/state')).data
+      const task = state.subjects[subject].days[yesterday].tasks.find((t) => t.id === importedId)
+      assert.equal(task.status, 'missed')
+      assert.equal(task.canBackfill, true)
+      let r = await call('/review/backfill', {
+        method: 'POST', headers: { 'x-dictation-child': otherId }, body: { subject, id: importedId, result: 'correct' },
+      })
+      assert.equal(r.status, 409)
+      r = await call('/review/backfill', { method: 'POST', headers: h, body: { subject, id: importedId, result: 'maybe' } })
+      assert.equal(r.status, 400)
+      r = await call('/review/backfill', { method: 'POST', headers: h, body: { subject, id: 'not-there', result: 'correct' } })
+      assert.equal(r.status, 404)
+      r = await call('/review/backfill', {
+        method: 'POST', headers: h, body: { subject, id: importedId, result: 'correct' },
+      })
+      assert.equal(r.status, 200)
+      assert.equal(r.data.result.date, yesterday)
+      assert.equal(r.data.result.scheduleFrom, today)
+      const item = r.data.state.subjects[subject].items.find((i) => i.id === importedId)
+      assert.equal(item.nextDue, addDictationDays(today, 2))
+      assert.equal(r.data.state.subjects[subject].days[yesterday].tasks.find((t) => t.id === importedId).status, 'correct')
+      assert.equal(r.data.state.subjects[subject].days[today]?.tasks?.some((t) => t.id === importedId) ?? false, false)
+      r = await call('/review/backfill', {
+        method: 'POST', headers: h, body: { subject, id: importedId, result: 'correct' },
+      })
+      assert.equal(r.status, 409)
+    }
+    const wrongMethod = await call('/review/backfill', { method: 'GET', headers: h })
+    assert.equal(wrongMethod.status, 405)
+    assert.match(wrongMethod.data.error, /不支持这个操作/)
   })
 
   await run('打印预览接口：当前孩子校验、HTML 校验、临时文件与自动打印脚本', async () => {

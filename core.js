@@ -152,7 +152,17 @@ function makeEvent(at, date, result, via, extra = {}) {
     via: via || 'entry',
     ...(extra.uploadId ? { uploadId: extra.uploadId } : {}),
     ...(extra.note ? { note: String(extra.note).slice(0, 200) } : {}),
+    // A backfilled result belongs to its real dictation date, but its next
+    // review starts from the day it was recorded. These fields are optional so
+    // ordinary events and older backups keep their existing shape.
+    ...(isDateKey(extra.scheduleFrom) ? { scheduleFrom: extra.scheduleFrom } : {}),
+    ...(typeof extra.recordedAt === 'string' ? { recordedAt: extra.recordedAt } : {}),
   }
+}
+
+function isDateKey(value) {
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+    && !Number.isNaN(Date.parse(`${value}T00:00:00Z`))
 }
 
 export function createItem(subject, text, at, timeZone) {
@@ -191,7 +201,7 @@ export function recordWrong(item, at, date, via = 'entry', extra = {}) {
   item.events.push(ev)
   item.step = 0
   item.status = 'learning'
-  item.nextDue = addDictationDays(date, GAPS[0])
+  item.nextDue = addDictationDays(extra.scheduleFrom || date, GAPS[0])
   item.totalWrong = (item.totalWrong || 0) + 1
   if (!item.firstWrongAt) item.firstWrongAt = at
   item.lastWrongAt = at
@@ -201,12 +211,12 @@ export function recordWrong(item, at, date, via = 'entry', extra = {}) {
 }
 
 /** Add a successful review. Only an uncompleted learning item should reach here. */
-export function recordCorrect(item, at, date, via = 'review') {
+export function recordCorrect(item, at, date, via = 'review', extra = {}) {
   if (!item.events) item.events = []
   const last = item.events[item.events.length - 1]
   if (last && last.date === date) return { changed: false, reason: 'already-reviewed-today' }
   if (item.status === 'mastered') return { changed: false, reason: 'mastered' }
-  const ev = makeEvent(at, date, 'correct', via)
+  const ev = makeEvent(at, date, 'correct', via, extra)
   item.events.push(ev)
   item.step = (item.step || 0) + 1
   item.totalCorrect = (item.totalCorrect || 0) + 1
@@ -215,7 +225,7 @@ export function recordCorrect(item, at, date, via = 'review') {
     item.nextDue = null
   } else {
     item.status = 'learning'
-    item.nextDue = addDictationDays(date, GAPS[item.step])
+    item.nextDue = addDictationDays(extra.scheduleFrom || date, GAPS[item.step])
   }
   item.lastEventAt = at
   item.updatedAt = at
@@ -259,6 +269,8 @@ export function rebuildItemFromEvents(subject, text, createdAt, events, timeZone
     const extra = {}
     if (typeof raw.uploadId === 'string') extra.uploadId = raw.uploadId.slice(0, 80)
     if (typeof raw.note === 'string') extra.note = raw.note.slice(0, 200)
+    if (isDateKey(raw.scheduleFrom)) extra.scheduleFrom = raw.scheduleFrom
+    if (typeof raw.recordedAt === 'string') extra.recordedAt = raw.recordedAt.slice(0, 40)
     if (result === 'wrong') {
       const r = recordWrong(item, at, date, via, extra)
       if (!r.changed) {
@@ -268,7 +280,7 @@ export function rebuildItemFromEvents(subject, text, createdAt, events, timeZone
           item.firstWrongAt = at
           item.lastWrongAt = at
           item.step = 0
-          item.nextDue = addDictationDays(date, 1)
+          item.nextDue = addDictationDays(extra.scheduleFrom || date, 1)
           started = true
         }
       } else {
@@ -276,7 +288,7 @@ export function rebuildItemFromEvents(subject, text, createdAt, events, timeZone
       }
     } else {
       if (!started) throw new Error('词条首次记录必须是听写错误')
-      const r = recordCorrect(item, at, date, via)
+      const r = recordCorrect(item, at, date, via, extra)
       if (!r.changed && item.status !== 'mastered') throw new Error('词条包含无法应用的听写结果')
     }
   }
@@ -375,12 +387,15 @@ export function simulateSubject(subject, items, cap, today, endDate) {
       for (const ev of dayEvents) {
         const st = states.get(ev.itemId)
         if (!st) continue
+        // Backfilled results keep their real date for the calendar, while the
+        // next review starts from the day the result was filled in.
+        const scheduleFrom = isDateKey(ev.scheduleFrom) ? ev.scheduleFrom : d
         if (ev.result === 'wrong') {
           st.started = true
           st.step = 0
           st.mastered = false
           st.lastWrongAt = ev.at
-          st.rawDue = addDictationDays(d, 1)
+          st.rawDue = addDictationDays(scheduleFrom, 1)
         } else if (ev.result === 'correct') {
           if (!st.started) continue
           st.step += 1
@@ -389,7 +404,7 @@ export function simulateSubject(subject, items, cap, today, endDate) {
             st.rawDue = null
           } else {
             st.mastered = false
-            st.rawDue = addDictationDays(d, GAPS[st.step])
+            st.rawDue = addDictationDays(scheduleFrom, GAPS[st.step])
           }
         }
       }

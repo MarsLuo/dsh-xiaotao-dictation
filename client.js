@@ -1457,6 +1457,57 @@ window.__ModuleLoader__.load({
   margin-top: 1px;
 }
 
+.dr-backfill-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(149, 96, 25, 0.24);
+  border-radius: 12px;
+  background: var(--dr-amber-soft);
+  color: var(--dr-amber);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.dr-backfill-banner > svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.dr-backfill-copy {
+  min-width: 0;
+}
+
+.dr-backfill-copy strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.dr-backfill-copy p {
+  margin: 2px 0 0;
+}
+
+.dr-backfill-banner.is-closed {
+  border-color: var(--dr-line);
+  background: var(--dr-surface-2);
+  color: var(--dr-ink-2);
+}
+
+.dr-task-row.is-missed.is-backfillable {
+  border-color: var(--dr-line-2);
+  border-style: dashed;
+  background: var(--dr-surface);
+  opacity: 1;
+}
+
+.dr-task-actions.dr-backfill-actions .dr-result-button {
+  border-style: dashed;
+}
+
 /* ---------- Badges, marks, pills ---------- */
 
 .dr-subject-badge {
@@ -5292,6 +5343,14 @@ window.__ModuleLoader__.load({
       'day.reviewNo': '第 {n} 次巩固',
       'day.actionCorrect': '答对',
       'day.actionWrong': '又错了',
+      'day.backfillCorrect': '补录答对',
+      'day.backfillWrong': '补录答错',
+      'day.backfillAriaCorrect': '把“{word}”昨天听写的结果补录为答对',
+      'day.backfillAriaWrong': '把“{word}”昨天听写的结果补录为又错',
+      'day.backfillTitle': '补录昨天的听写',
+      'day.backfillBanner': '昨天漏做的词可以补录；补录后，下一次听写从今天开始计算。',
+      'day.backfillClosedBanner': '昨天漏做的词今天已有新记录，不能再补录。',
+      'day.backfillClosed': '今天已处理',
       'day.saving': '记录中…',
       'day.correctNext': '已记录 · 下次 {date}',
       'day.correctMastered': '答对了 · 这个词已掌握',
@@ -5375,6 +5434,7 @@ window.__ModuleLoader__.load({
       'source.manual': '手动录入',
       'source.ocr': '照片录入',
       'source.reviewWrong': '复习又错',
+      'source.backfill': '补录昨天',
       'photo.title': '录入原图',
       'photo.alt': '录入错词时的原图：{name}',
       'photo.missing': '找不到这张原图，可能已经被移除。',
@@ -5412,6 +5472,8 @@ window.__ModuleLoader__.load({
       'vocab.eventWrongEntry': '听写错误',
       'vocab.eventWrongPhoto': '照片录入错词',
       'vocab.eventWrongReview': '复习时又错',
+      'vocab.eventCorrectBackfill': '补录昨天：答对',
+      'vocab.eventWrongBackfill': '补录昨天：又错',
       'vocab.eventPhoto': '查看当时的照片',
       'vocab.masteredNote': '已连续答对 8 次，完成本轮巩固。若以后再次听写出错，会自动重启复习计划。',
       'vocab.learningNote': '答对会拉长复习间隔；答错会从次日重新开始。',
@@ -5511,6 +5573,8 @@ window.__ModuleLoader__.load({
       'settings.dataHint': '数据不会上传到云端。删除插件或清理这个目录前，请先导出备份。',
       'toast.reviewCorrect': '已记录答对：{word}',
       'toast.reviewWrong': '已记录又错：{word}，会重新安排复习。',
+      'toast.backfillCorrect': '已补录昨天答对：{word}，下一次听写从今天重新计算。',
+      'toast.backfillWrong': '已补录昨天又错：{word}，会重新安排复习。',
       'hero.todayWrong': '今日错词 {n}',
       'hero.todayPending': '今日待听写 {n}',
       'hero.totalWords': '生词本 {n}',
@@ -5631,6 +5695,14 @@ window.__ModuleLoader__.load({
       'day.reviewNo': 'Review {n} of 8',
       'day.actionCorrect': 'Correct',
       'day.actionWrong': 'Wrong again',
+      'day.backfillCorrect': 'Fill in correct',
+      'day.backfillWrong': 'Fill in wrong',
+      'day.backfillAriaCorrect': 'Fill in yesterday’s result for “{word}” as correct',
+      'day.backfillAriaWrong': 'Fill in yesterday’s result for “{word}” as wrong again',
+      'day.backfillTitle': 'Fill in yesterday’s dictation',
+      'day.backfillBanner': 'Missed words from yesterday can be filled in. The next dictation is scheduled from today.',
+      'day.backfillClosedBanner': 'Yesterday’s missed words already have a new result today, so they can no longer be filled in.',
+      'day.backfillClosed': 'Already handled today',
       'day.saving': 'Saving…',
       'day.correctNext': 'Recorded · next {date}',
       'day.correctMastered': 'Correct · this word is mastered',
@@ -5714,6 +5786,7 @@ window.__ModuleLoader__.load({
       'source.manual': 'Typed',
       'source.ocr': 'From photo',
       'source.reviewWrong': 'Wrong on review',
+      'source.backfill': 'Backfilled yesterday',
       'photo.title': 'Original photo',
       'photo.alt': 'Original photo used to add mistakes: {name}',
       'photo.missing': 'This photo can’t be found. It may have been removed.',
@@ -5751,6 +5824,8 @@ window.__ModuleLoader__.load({
       'vocab.eventWrongEntry': 'Wrong in dictation',
       'vocab.eventWrongPhoto': 'Mistake added from a photo',
       'vocab.eventWrongReview': 'Wrong again on review',
+      'vocab.eventCorrectBackfill': 'Backfilled yesterday: correct',
+      'vocab.eventWrongBackfill': 'Backfilled yesterday: wrong again',
       'vocab.eventPhoto': 'View the original photo',
       'vocab.masteredNote': '8 correct reviews in a row complete this round. A future dictation mistake restarts the plan.',
       'vocab.learningNote': 'Correct answers stretch the interval; a mistake restarts from the next day.',
@@ -5850,6 +5925,8 @@ window.__ModuleLoader__.load({
       'settings.dataHint': 'Nothing is uploaded to the cloud. Export a backup before removing the plugin or clearing this folder.',
       'toast.reviewCorrect': 'Correct: {word}',
       'toast.reviewWrong': 'Wrong again: {word}. It is back in the review plan.',
+      'toast.backfillCorrect': 'Yesterday’s result filled in as correct: {word}. Its next dictation is scheduled from today.',
+      'toast.backfillWrong': 'Yesterday’s result filled in as wrong again: {word}. It is back in the review plan.',
       'hero.todayWrong': 'Mistakes today {n}',
       'hero.todayPending': 'Due today {n}',
       'hero.totalWords': 'Notebook {n}',
@@ -6551,9 +6628,10 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
 
     function DayPanel(props) {
       const {
-        selectedDate, today, state, t, busyTask, busyDelete, onReview, onDelete, onAdd, onSelect, onViewPhoto, onPrint,
+        selectedDate, today, state, t, busyTask, busyDelete, onReview, onBackfill, onDelete, onAdd, onSelect, onViewPhoto, onPrint,
       } = props
       const isToday = selectedDate === today
+      const isYesterday = selectedDate === (state.yesterday || addDaysStr(today, -1))
       const itemsById = useMemo(() => {
         const map = new Map()
         for (const subject of SUBJECTS) {
@@ -6582,11 +6660,14 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
 
       const stats = dayStats(state, selectedDate)
       const allDoneToday = isToday && tasks.length > 0 && stats.pending === 0
+      const missedCount = tasks.filter((entry) => entry.task.status === 'missed').length
+      const backfillableCount = tasks.filter((entry) => entry.task.status === 'missed' && entry.task.canBackfill === true).length
       const isRestDay = parseYmd(selectedDate).getUTCDay() === 0
       const wrongTitle = isToday ? t('day.wrongTitleToday') : t('day.wrongTitle')
       const tasksTitle = isToday ? t('day.tasksTitleToday') : t('day.tasksTitle')
 
       function sourceLabel(via) {
+        if (via === 'backfill') return t('source.backfill')
         if (via === 'photo') return t('source.ocr')
         if (via === 'review-wrong') return t('source.reviewWrong')
         return t('source.manual')
@@ -6600,9 +6681,10 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
         const isProjected = task.status === 'projected'
         const isMissed = task.status === 'missed'
         const showActions = isToday && isPending
-        const showNext = isToday && (task.status === 'correct' || task.status === 'wrong')
+        const showBackfill = isYesterday && isMissed && task.canBackfill === true
+        const showNext = (isToday || isYesterday) && (task.status === 'correct' || task.status === 'wrong')
         const overdue = task.dueKind === 'overdue' && (isPending || isProjected)
-        return h('li', { key: `${subject}:${task.id}`, className: `dr-task-row is-${task.status}` },
+        return h('li', { key: `${subject}:${task.id}`, className: `dr-task-row is-${task.status}${showBackfill ? ' is-backfillable' : ''}` },
           h('div', { className: 'dr-task-top' },
             h('span', { className: `dr-task-index is-${task.status}`, 'aria-hidden': 'true' },
               task.status === 'correct' ? h(Icon, { name: 'check', size: 14, strokeWidth: 2.5 })
@@ -6619,6 +6701,7 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
                 isPending ? h('span', null, t('day.reviewNo', { n: Math.min(8, Math.max(1, (item.step || 0) + 1)) })) : null,
                 isProjected ? h(Pill, { tone: 'neutral', icon: 'calendar' }, t('day.statusProjected')) : null,
                 isMissed ? h(Pill, { tone: 'missed', icon: 'clock' }, t('day.statusMissed')) : null,
+                isYesterday && isMissed && !task.canBackfill ? h(Pill, { tone: 'neutral', icon: 'clock' }, t('day.backfillClosed')) : null,
                 task.status === 'correct' ? h(Pill, { tone: 'success', icon: 'check' }, t('day.statusCorrect')) : null,
                 task.status === 'wrong' ? h(Pill, { tone: 'danger', icon: 'x' }, t('day.statusWrong')) : null,
                 showNext && task.status === 'correct' && item.status === 'mastered'
@@ -6644,6 +6727,19 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
               onClick: () => onReview(subject, task.id, 'wrong'),
             }, busyResult === 'wrong' ? h(Spinner, { small: true }) : h(Icon, { name: 'x', size: 15, strokeWidth: 2.3 }),
               h('span', null, busyResult === 'wrong' ? t('day.saving') : t('day.actionWrong')))
+          ) : showBackfill ? h('div', { className: 'dr-task-actions dr-backfill-actions' },
+            h('button', {
+              type: 'button', className: 'dr-result-button is-correct', disabled: !!busyTask || !!busyDelete,
+              'aria-label': t('day.backfillAriaCorrect', { word: item.text }),
+              onClick: () => onBackfill(subject, task.id, 'correct'),
+            }, busyResult === 'correct' ? h(Spinner, { small: true }) : h(Icon, { name: 'check', size: 15, strokeWidth: 2.3 }),
+              h('span', null, busyResult === 'correct' ? t('day.saving') : t('day.backfillCorrect'))),
+            h('button', {
+              type: 'button', className: 'dr-result-button is-wrong', disabled: !!busyTask || !!busyDelete,
+              'aria-label': t('day.backfillAriaWrong', { word: item.text }),
+              onClick: () => onBackfill(subject, task.id, 'wrong'),
+            }, busyResult === 'wrong' ? h(Spinner, { small: true }) : h(Icon, { name: 'x', size: 15, strokeWidth: 2.3 }),
+              h('span', null, busyResult === 'wrong' ? t('day.saving') : t('day.backfillWrong')))
           ) : null
         )
       }
@@ -6742,6 +6838,13 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
           allDoneToday ? h('div', { className: `dr-complete-banner${stats.wrongAgain > 0 ? ' has-wrong' : ''}`, role: 'status' },
             h('span', { className: 'dr-complete-icon' }, h(Icon, { name: stats.wrongAgain > 0 ? 'alert' : 'check', size: 18, strokeWidth: 2.2 })),
             h('p', null, stats.wrongAgain > 0 ? t('day.completedWithMistakes') : t('day.allCorrect'))
+          ) : null,
+          isYesterday && missedCount > 0 ? h('div', { className: `dr-backfill-banner${backfillableCount === 0 ? ' is-closed' : ''}`, role: 'note' },
+            h(Icon, { name: 'info', size: 16 }),
+            h('div', { className: 'dr-backfill-copy' },
+              h('strong', null, t('day.backfillTitle')),
+              h('p', null, backfillableCount > 0 ? t('day.backfillBanner') : t('day.backfillClosedBanner'))
+            )
           ) : null,
           tasks.length ? h('ul', { className: 'dr-task-list' }, tasks.map(renderTask))
             : h(EmptyState, {
@@ -6844,6 +6947,9 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
         return t('vocab.nextDue', { date: mdLabel(item.nextPlannedDate, t) })
       }
       function eventLabel(event) {
+        if (event.via === 'backfill') {
+          return event.result === 'correct' ? t('vocab.eventCorrectBackfill') : t('vocab.eventWrongBackfill')
+        }
         if (event.result === 'correct') return t('vocab.eventCorrect')
         if (event.via === 'review-wrong') return t('vocab.eventWrongReview')
         if (event.via === 'photo') return t('vocab.eventWrongPhoto')
@@ -8480,6 +8586,32 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
         }
       }
 
+      async function handleBackfill(subject, id, result) {
+        if (busyTaskRef.current || busyDeleteRef.current || switchingRef.current) return
+        const before = stateRef.current
+        const item = before && before.subjects[subject].items.find((entry) => entry.id === id)
+        const task = { subject, id, result, backfill: true }
+        busyTaskRef.current = task
+        setBusyTask(task)
+        try {
+          const data = await apiFetch('/review/backfill', {
+            method: 'POST', body: JSON.stringify({ subject, id, result, childId: before.activeChildId }),
+            childId: before.activeChildId,
+          })
+          applyFreshState(data.state)
+          const word = item ? item.text : ''
+          showToast(result === 'correct' ? 'success' : 'warning', result === 'correct'
+            ? t('toast.backfillCorrect', { word })
+            : t('toast.backfillWrong', { word }))
+        } catch (error) {
+          showToast('error', errorText(error, t))
+          loadState(true)
+        } finally {
+          busyTaskRef.current = null
+          setBusyTask(null)
+        }
+      }
+
       async function handleDeleteEntry(subject, item) {
         if (!item || busyDeleteRef.current || busyTaskRef.current || switchingRef.current) return
         const before = stateRef.current
@@ -8621,7 +8753,7 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
                   onGoToday: goToday,
                 }),
                 h(DayPanel, {
-                  selectedDate, today: state.today, state, t, busyTask, busyDelete, onReview: handleReview, onDelete: handleDeleteEntry,
+                  selectedDate, today: state.today, state, t, busyTask, busyDelete, onReview: handleReview, onBackfill: handleBackfill, onDelete: handleDeleteEntry,
                   onAdd: () => setShowEntry(true), onSelect: selectDate, onViewPhoto: setPhoto,
                   onPrint: () => setPrintDate(selectedDate),
                 })

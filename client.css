@@ -1437,6 +1437,57 @@
   margin-top: 1px;
 }
 
+.dr-backfill-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(149, 96, 25, 0.24);
+  border-radius: 12px;
+  background: var(--dr-amber-soft);
+  color: var(--dr-amber);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.dr-backfill-banner > svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.dr-backfill-copy {
+  min-width: 0;
+}
+
+.dr-backfill-copy strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.dr-backfill-copy p {
+  margin: 2px 0 0;
+}
+
+.dr-backfill-banner.is-closed {
+  border-color: var(--dr-line);
+  background: var(--dr-surface-2);
+  color: var(--dr-ink-2);
+}
+
+.dr-task-row.is-missed.is-backfillable {
+  border-color: var(--dr-line-2);
+  border-style: dashed;
+  background: var(--dr-surface);
+  opacity: 1;
+}
+
+.dr-task-actions.dr-backfill-actions .dr-result-button {
+  border-style: dashed;
+}
+
 /* ---------- Badges, marks, pills ---------- */
 
 .dr-subject-badge {

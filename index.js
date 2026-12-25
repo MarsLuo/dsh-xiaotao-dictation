@@ -173,6 +173,23 @@ export function apply(ctx) {
         return
       }
 
+      if (rel === '/review/backfill' && method === 'POST') {
+        const body = await readJson(req, JSON_LIMIT)
+        if (typeof body.id !== 'string') throw new UserError('缺少词条编号')
+        const result = db.backfillResult(body.subject, body.id, body.result)
+        sendJson(res, 200, {
+          ok: true,
+          result: {
+            id: result.item.id,
+            result: result.event.result,
+            date: result.event.date,
+            scheduleFrom: result.event.scheduleFrom || null,
+          },
+          state: ws.publicState(),
+        })
+        return
+      }
+
       if (rel === '/settings' && method === 'PATCH') {
         const body = await readJson(req, JSON_LIMIT)
         db.updateSettings(body)
@@ -332,7 +349,7 @@ export function apply(ctx) {
 
       // Known paths with the wrong method get a useful 405; unknown paths stay 404.
       const known = new Set([
-        '/state', '/entries', '/review', '/settings', '/uploads', '/backup', '/backup/restore',
+        '/state', '/entries', '/review', '/review/backfill', '/settings', '/uploads', '/backup', '/backup/restore',
         '/children', '/children/select', '/print/prompts', '/print/meanings', '/print/preview',
       ])
       if (known.has(rel) || uploadMatch || childMatch || childResetMatch) {

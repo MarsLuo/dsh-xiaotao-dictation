@@ -76,6 +76,9 @@ export class DictationStore {
             via: typeof e.via === 'string' ? e.via : 'entry',
             ...(typeof e.uploadId === 'string' ? { uploadId: e.uploadId } : {}),
             ...(typeof e.note === 'string' ? { note: e.note.slice(0, 200) } : {}),
+            ...(typeof e.scheduleFrom === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.scheduleFrom)
+              ? { scheduleFrom: e.scheduleFrom } : {}),
+            ...(typeof e.recordedAt === 'string' ? { recordedAt: e.recordedAt.slice(0, 40) } : {}),
           }))
         if (!cleanEvents.length) continue
         const item = {
@@ -235,6 +238,42 @@ export class DictationStore {
     if (result === 'correct') res = recordCorrect(item, at, today, 'review')
     else res = recordWrong(item, at, today, 'review-wrong')
     if (!res.changed) throw new UserError('今天已经记录过这个词了。', 409)
+    this.save()
+    return { item, event: res.event }
+  }
+
+  /**
+   * Fill in a result for yesterday's missed task. Only yesterday's planned,
+   * still-missed tasks are eligible. The result belongs to yesterday on the
+   * calendar, but the next review is calculated from today.
+   */
+  backfillResult(subject, id, result) {
+    this.assertSubject(subject)
+    if (result !== 'correct' && result !== 'wrong') throw new UserError('听写结果只能是正确或错误')
+    const item = this.findItem(subject, id)
+    const today = this.today()
+    const yesterday = addDays(today, -1)
+    const days = simulateSubject(
+      subject, this.state.subjects[subject].items, this.state.settings.dailyCap[subject], today, yesterday,
+    )
+    const task = (days[yesterday]?.tasks || []).find((t) => t.id === id)
+    if (!task || task.status !== 'missed') {
+      throw new UserError('只能补录昨天听写计划里显示“漏做”的词。', 409)
+    }
+    const hasLaterEvent = (item.events || []).some((ev) => {
+      const eventDate = ev.date || dateInTZ(ev.at, this.timeZone)
+      return eventDate > yesterday
+    })
+    if (hasLaterEvent) throw new UserError('这个词今天已经有新的听写记录，不能再补录昨天的结果。', 409)
+    const recordedAt = this.nowIso()
+    // Attribute the result to yesterday while keeping a real audit timestamp.
+    // Asia/Shanghai has no DST, so shifting 24 hours preserves the wall clock.
+    const at = new Date(new Date(recordedAt).getTime() - 86400000).toISOString()
+    const extra = { scheduleFrom: today, recordedAt }
+    const res = result === 'correct'
+      ? recordCorrect(item, at, yesterday, 'backfill', extra)
+      : recordWrong(item, at, yesterday, 'backfill', extra)
+    if (!res.changed) throw new UserError('昨天的这个词已经记录过结果了。', 409)
     this.save()
     return { item, event: res.event }
   }
@@ -402,6 +441,7 @@ export class DictationStore {
 
   publicState() {
     const today = this.today()
+    const yesterday = addDays(today, -1)
     const schedule = buildSchedule(this.state, today, this.timeZone)
     const itemsBySubject = {}
     for (const subject of SUBJECTS) {
@@ -421,6 +461,23 @@ export class DictationStore {
         return it
       })
     }
+    // Only yesterday's missed tasks that have not already been carried into a
+    // new review today may be backfilled. The flag keeps the client and server
+    // in agreement about which rows can show the backfill actions.
+    for (const subject of SUBJECTS) {
+      const itemsById = new Map(this.state.subjects[subject].items.map((item) => [item.id, item]))
+      const yesterdayTasks = schedule[subject].days[yesterday]?.tasks || []
+      for (const task of yesterdayTasks) {
+        if (task.status !== 'missed') continue
+        const item = itemsById.get(task.id)
+        if (!item) continue
+        const hasLaterEvent = (item.events || []).some((ev) => {
+          const eventDate = ev.date || dateInTZ(ev.at, this.timeZone)
+          return eventDate > yesterday
+        })
+        if (!hasLaterEvent) task.canBackfill = true
+      }
+    }
     const publicUploads = (this.state.uploads || [])
       .filter((u) => fs.existsSync(path.join(this.uploadsDir, path.basename(u.storageName || ''))))
       .map((u) => ({
@@ -431,6 +488,7 @@ export class DictationStore {
     return {
       version: 1,
       today,
+      yesterday,
       now: this.nowIso(),
       timezone: this.timeZone,
       settings: {
