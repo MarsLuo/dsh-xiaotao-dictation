@@ -1,19 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" role="img" aria-label="小桃听写">
   <defs>
-    <linearGradient id="cover" x1="8" y1="6" x2="56" y2="60" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#4F7CF7"/>
-      <stop offset="1" stop-color="#3158D4"/>
+    <linearGradient id="cover" x1="8" y1="5" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F2A184"/>
+      <stop offset="1" stop-color="#D9614F"/>
     </linearGradient>
     <linearGradient id="paper" x1="20" y1="14" x2="48" y2="54" gradientUnits="userSpaceOnUse">
       <stop stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#EAF0FF"/>
+      <stop offset="1" stop-color="#FFF0E0"/>
     </linearGradient>
+    <radialGradient id="peach" cx="0.38" cy="0.32" r="0.8">
+      <stop stop-color="#FFD7A9"/>
+      <stop offset="0.6" stop-color="#FFA087"/>
+      <stop offset="1" stop-color="#F06E68"/>
+    </radialGradient>
   </defs>
-  <rect x="7" y="6" width="50" height="52" rx="14" fill="url(#cover)"/>
-  <path d="M20 17.5c0-2.2 1.8-4 4-4h25.5c1.9 0 3.5 1.6 3.5 3.5v32c0 1.9-1.6 3.5-3.5 3.5H24c-2.2 0-4-1.8-4-4v-31Z" fill="url(#paper)"/>
-  <path d="M20 42h33v7c0 1.9-1.6 3.5-3.5 3.5H24c-2.2 0-4-1.8-4-3.5v-7Z" fill="#D8E3FF"/>
-  <path d="M26 27.5h20M26 34.5h13" stroke="#6B83BC" stroke-width="2.6" stroke-linecap="round"/>
-  <circle cx="44" cy="44.5" r="7.5" fill="#27A36B"/>
-  <path d="m40.5 44.8 2.4 2.5 4.6-5" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M15 19v26" stroke="#AFC3FF" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>
+  <rect x="7" y="5" width="50" height="54" rx="15" fill="url(#cover)"/>
+  <path d="M20 16.5c0-2.2 1.8-4 4-4h25.5c1.9 0 3.5 1.6 3.5 3.5v32c0 1.9-1.6 3.5-3.5 3.5H24c-2.2 0-4-1.8-4-4v-31Z" fill="url(#paper)"/>
+  <path d="M20 43h33v5c0 1.9-1.6 3.5-3.5 3.5H24c-2.2 0-4-1.8-4-3.5v-5Z" fill="#FAD9C7"/>
+  <path d="M26 26.5h18M26 33h12" stroke="#D68C75" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M41.8 36.8c-5.7 0-9.8 4.6-9.8 9.8 0 5 4.2 8.4 9.8 8.4s9.8-3.4 9.8-8.4c0-5.2-4.1-9.8-9.8-9.8Z" fill="#FF9C83" stroke="#FFF8F1" stroke-width="1.8"/>
+  <path d="M41.8 36.9c-.1-2.8 1.2-4.8 4-6-0.3 2.9-1.5 4.9-4 6Z" fill="#4F956C"/>
+  <path d="M41.8 39c-1.2 3.8-.5 7.5 1.2 11.2" stroke="#E66B61" stroke-width="1.6" stroke-linecap="round"/>
+  <ellipse cx="38.2" cy="41.8" rx="2.3" ry="3.3" transform="rotate(26 38.2 41.8)" fill="#FFE0C4" opacity=".8"/>
+  <path d="M15 19v26" stroke="#FFD7C5" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>
 </svg>

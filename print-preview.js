@@ -38,7 +38,7 @@ export function buildBrowserPrintHtml(html) {
 export function writePrintPreviewFile(html, options = {}) {
   const prepared = buildBrowserPrintHtml(html)
   const dir = options.dir || process.env.DSH_DICTATION_PRINT_DIR
-    || path.join(os.tmpdir(), 'dsh-dictation-review-print')
+    || path.join(os.tmpdir(), 'dsh-xiaotao-dictation-print')
   fs.mkdirSync(dir, { recursive: true })
   const name = `dictation-${Date.now()}-${crypto.randomBytes(5).toString('hex')}.html`
   const filePath = path.join(dir, name)

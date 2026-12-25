@@ -1,9 +1,34 @@
 {
-  "name": "dsh-dictation-review",
-  "version": "1.6.0",
-  "private": true,
+  "name": "dsh-xiaotao-dictation",
+  "version": "1.7.0",
+  "private": false,
   "type": "module",
-  "description": "听写记忆本：用间隔复习帮助小学生巩固听写错词，数据只保存在本机。",
+  "description": "小桃听写：给小学生用的本地艾宾浩斯听写错词本，支持多孩子、照片识别、日历复习安排与打印听写单。",
+  "license": "MIT",
+  "author": "MarsLuo (https://github.com/MarsLuo)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MarsLuo/dsh-xiaotao-dictation.git"
+  },
+  "homepage": "https://github.com/MarsLuo/dsh-xiaotao-dictation#readme",
+  "bugs": {
+    "url": "https://github.com/MarsLuo/dsh-xiaotao-dictation/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "dictation",
+    "spaced-repetition",
+    "vocabulary",
+    "chinese-learning",
+    "english-learning",
+    "education"
+  ],
+  "engines": {
+    "dsh": ">=0.3.0-rc.4",
+    "node": ">=22"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -24,7 +49,10 @@
     "cordis.patch.yml",
     "locale",
     "icon.svg",
-    "README.md"
+    "docs",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
   ],
   "dsh": {
     "bundle": {
@@ -38,5 +66,8 @@
   },
   "dependencies": {
     "pinyin-pro": "3.29.5"
+  },
+  "scripts": {
+    "test": "node tests/core.test.mjs && node tests/store.test.mjs && node tests/workspace.test.mjs && node tests/backfill.test.mjs && node tests/api.test.mjs && node tests/print.test.mjs && node tests/print-preview.test.mjs"
   }
 }

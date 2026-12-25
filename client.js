@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: 'dsh-dictation-review',
+  id: 'dsh-xiaotao-dictation',
   factory(require) {
     const React = require('react')
     const h = React.createElement
@@ -18,7 +18,7 @@ window.__ModuleLoader__.load({
     const IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/bmp', 'image/gif', 'image/tiff'])
 
     // Styling is embedded so the single-file web bundle has no separate asset request.
-    const STYLE_TEXT = String.raw`/* 听写记忆本 · 独立样式，全部作用域限定在 dr- 前缀内 */
+    const STYLE_TEXT = String.raw`/* 小桃听写 · 独立样式，全部作用域限定在 dr- 前缀内 */
 
 .dr-app,
 .dr-modal-layer,
@@ -5274,8 +5274,8 @@ window.__ModuleLoader__.load({
 `
 
     const ZH = {
-      'app.eyebrow': '每日听写 · 错词巩固',
-      'app.title': '听写记忆本',
+      'app.eyebrow': '听写记忆本 · 每日听写',
+      'app.title': '小桃听写',
       'app.subtitle': '把每次错字，变成刚刚好的下次复习。',
       'action.add': '录入错词',
       'action.settings': '设置与备份',
@@ -5294,8 +5294,8 @@ window.__ModuleLoader__.load({
       'common.unknownError': '操作没有完成，请稍后重试。',
       'common.wait': '请稍候…',
       'common.due': '待复习',
-      'loading.state': '正在打开你的听写记忆本…',
-      'error.loadTitle': '暂时打不开听写记忆本',
+      'loading.state': '正在打开小桃听写…',
+      'error.loadTitle': '暂时打不开小桃听写',
       'error.refresh': '刚才刷新失败，当前显示的是上次读取的内容。',
       'date.md': '{month}{day}日',
       'date.full': '{md} · {weekday}',
@@ -5388,7 +5388,7 @@ window.__ModuleLoader__.load({
       'print.kickerPlan': '当日听写',
       'print.enTag': 'EN',
       'print.zhTag': '汉',
-      'print.footer': '听写记忆本 · 每天进步一点点',
+      'print.footer': '小桃听写 · 每天进步一点点',
       'print.action': '保存并打印',
       'print.saveOnly': '保存校对',
       'print.saving': '正在保存…',
@@ -5568,7 +5568,7 @@ window.__ModuleLoader__.load({
       'settings.exportedToast': '备份已导出。',
       'settings.restoredToast': '已从备份恢复：{items} 个词，{events} 条学习记录。',
       'settings.restoreConfirm': '从备份恢复会替换当前孩子“{name}”的词库、听写记录和照片，不会影响其他孩子。确定继续吗？',
-      'settings.restoreInvalid': '这个文件不是有效的听写记忆本备份。',
+      'settings.restoreInvalid': '这个文件不是有效的小桃听写备份。',
       'settings.dataTitle': '本地数据位置',
       'settings.dataHint': '数据不会上传到云端。删除插件或清理这个目录前，请先导出备份。',
       'toast.reviewCorrect': '已记录答对：{word}',
@@ -5626,8 +5626,8 @@ window.__ModuleLoader__.load({
     }
 
     const EN = {
-      'app.eyebrow': 'Daily dictation · spaced review',
-      'app.title': 'Dictation Notebook',
+      'app.eyebrow': 'Dictation Notebook · Daily practice',
+      'app.title': 'Xiaotao Dictation',
       'app.subtitle': 'Turn every slip into a well-timed next review.',
       'action.add': 'Add mistakes',
       'action.settings': 'Settings & backup',
@@ -5646,8 +5646,8 @@ window.__ModuleLoader__.load({
       'common.unknownError': 'That didn’t finish. Please try again.',
       'common.wait': 'One moment…',
       'common.due': 'due',
-      'loading.state': 'Opening your Dictation Notebook…',
-      'error.loadTitle': 'Dictation Notebook isn’t available yet',
+      'loading.state': 'Opening Xiaotao Dictation…',
+      'error.loadTitle': 'Xiaotao Dictation isn’t available yet',
       'error.refresh': 'Refresh failed. Showing the last saved view.',
       'date.md': '{month} {day}',
       'date.full': '{weekday}, {md}',
@@ -5740,7 +5740,7 @@ window.__ModuleLoader__.load({
       'print.kickerPlan': 'DICTATION FOR THE DAY',
       'print.enTag': 'EN',
       'print.zhTag': 'ZH',
-      'print.footer': 'Dictation Notebook · A little practice, every day',
+      'print.footer': 'Xiaotao Dictation · A little practice, every day',
       'print.action': 'Save & print',
       'print.saveOnly': 'Save prompts',
       'print.saving': 'Saving…',
@@ -5920,7 +5920,7 @@ window.__ModuleLoader__.load({
       'settings.exportedToast': 'Backup exported.',
       'settings.restoredToast': 'Restored {items} words and {events} learning records.',
       'settings.restoreConfirm': 'Restoring will replace the current child’s ({name}) words, dictation history, and photos. Other children are not affected. Continue?',
-      'settings.restoreInvalid': 'This file isn’t a valid Dictation Notebook backup.',
+      'settings.restoreInvalid': 'This file isn’t a valid Xiaotao Dictation backup.',
       'settings.dataTitle': 'Local data location',
       'settings.dataHint': 'Nothing is uploaded to the cloud. Export a backup before removing the plugin or clearing this folder.',
       'toast.reviewCorrect': 'Correct: {word}',
