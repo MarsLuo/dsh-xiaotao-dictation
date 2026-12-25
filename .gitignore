@@ -1,0 +1,12 @@
+# 本地运行数据：孩子的听写记录、照片与备份不进入版本库
+data/
+backups/
+*.backup.json
+
+# 依赖、日志与编辑器 / 系统临时文件
+node_modules/
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
