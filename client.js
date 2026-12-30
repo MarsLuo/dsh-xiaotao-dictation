@@ -7,6 +7,8 @@ window.__ModuleLoader__.load({
 
     const NS = 'dictation-review'
     const API = '/api/dictation-review'
+    // Keep in sync with package.json so the page itself can show which client is loaded.
+    const PLUGIN_VERSION = '1.8.0'
     const SUBJECTS = ['en', 'zh']
     const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]
     const MAX_ENTRIES = 300
@@ -234,6 +236,34 @@ window.__ModuleLoader__.load({
   line-height: 1.22;
   letter-spacing: 0.04em;
   text-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
+}
+
+.dr-title-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 9px;
+  margin: 3px 0 4px;
+}
+
+.dr-hero .dr-title-line h1 {
+  margin: 0;
+}
+
+.dr-version-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid rgba(255, 232, 190, 0.34);
+  border-radius: 999px;
+  background: rgba(255, 248, 232, 0.1);
+  color: #ffe2b0;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .dr-sub {
@@ -550,12 +580,23 @@ window.__ModuleLoader__.load({
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 5px;
   margin: 16px 0 0;
   color: var(--dr-ink-3);
   font-size: 11.5px;
   line-height: 1.5;
   text-align: center;
+}
+
+.dr-version-foot {
+  flex: none;
+  margin-left: 3px;
+  padding-left: 9px;
+  border-left: 1px solid var(--dr-line-2);
+  color: var(--dr-ink-2);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
 }
 
 /* ---------- Calendar ---------- */
@@ -2245,6 +2286,15 @@ window.__ModuleLoader__.load({
   color: var(--dr-ink-2);
   font-size: 13px;
   line-height: 1.65;
+}
+
+.dr-state-version {
+  margin: 0;
+  color: var(--dr-ink-3);
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .dr-state-error-icon {
@@ -5277,6 +5327,8 @@ window.__ModuleLoader__.load({
       'app.eyebrow': '听写记忆本 · 每日听写',
       'app.title': '小桃听写',
       'app.subtitle': '把每次错字，变成刚刚好的下次复习。',
+      'app.version': '插件版本 v{version}',
+      'app.versionHint': '当前插件版本 v{version}。反馈问题时请附上这个版本号。',
       'action.add': '录入错词',
       'action.settings': '设置与备份',
       'action.cancel': '取消',
@@ -5369,6 +5421,7 @@ window.__ModuleLoader__.load({
       'day.wrongAt': '{time}',
       'day.a11yDateNav': '切换查看的日期',
       'day.print': '打印听写单',
+      'day.printOriginal': '打印原文',
       'day.deleteToday': '删除今天录入的错词',
       'day.deleteAria': '删除今天录入的“{word}”',
       'day.deleteConfirm': '确定删除今天录入的“{word}”吗？\n\n将删除这个词条、今天的错词记录和它的未来复习安排，且无法恢复。其他词不受影响。',
@@ -5431,6 +5484,20 @@ window.__ModuleLoader__.load({
       'print.autoSaved': '已自动保存 {n} 项校对。',
       'print.autoSaveFailed': '自动保存失败，填写内容还在；请重试，或点“保存校对”。',
       'print.statusReady': '所有提示都已备好，可以保存并打印。',
+      'print.originalTitle': '打印原文',
+      'print.originalSubtitle': '校对 {date} 的拼音和中文释义；原文会同时印出英文和中文释义、汉字和拼音。',
+      'print.originalPreviewTitle': '原文打印预览',
+      'print.originalEyebrow': '每日听写 · 原文对照',
+      'print.originalHeading': '每日听写原文',
+      'print.originalMark': '原',
+      'print.originalTip': '对照朗读：英文和中文释义一起看，汉字和拼音一起读。读熟以后，再用听写单听写。',
+      'print.originalKickerToday': '今日原文',
+      'print.originalKickerPlan': '当日原文',
+      'print.originalDocTitle': '听写原文 · {date}',
+      'print.originalHint': '原文会同时印出英文和中文释义、汉字和拼音。点“保存并打印”会用默认浏览器打开带打印预览的打印页面；有效校对会自动保存在本机，关闭前也会先保存。',
+      'print.originalAction': '保存并打印原文',
+      'print.originalPinyinLabel': '拼音',
+      'print.originalMeaningLabel': '中文释义',
       'source.manual': '手动录入',
       'source.ocr': '照片录入',
       'source.reviewWrong': '复习又错',
@@ -5629,6 +5696,8 @@ window.__ModuleLoader__.load({
       'app.eyebrow': 'Dictation Notebook · Daily practice',
       'app.title': 'Xiaotao Dictation',
       'app.subtitle': 'Turn every slip into a well-timed next review.',
+      'app.version': 'Plugin version v{version}',
+      'app.versionHint': 'Current plugin version: v{version}. Please include it when reporting a problem.',
       'action.add': 'Add mistakes',
       'action.settings': 'Settings & backup',
       'action.cancel': 'Cancel',
@@ -5721,6 +5790,7 @@ window.__ModuleLoader__.load({
       'day.wrongAt': '{time}',
       'day.a11yDateNav': 'Change the day being viewed',
       'day.print': 'Print sheet',
+      'day.printOriginal': 'Print original',
       'day.deleteToday': 'Delete this word entered today',
       'day.deleteAria': 'Delete “{word}” entered today',
       'day.deleteConfirm': 'Delete “{word}”, entered today?\n\nThis removes the word, today’s mistake record, and its future reviews. It cannot be undone. Other words are not affected.',
@@ -5783,6 +5853,20 @@ window.__ModuleLoader__.load({
       'print.autoSaved': 'Auto-saved {n} prompt edit(s).',
       'print.autoSaveFailed': 'Auto-save failed, but your edits are still here. Try again or use “Save prompts”.',
       'print.statusReady': 'All prompts are ready. You can save and print.',
+      'print.originalTitle': 'Print originals',
+      'print.originalSubtitle': 'Check the pinyin and Chinese meanings for {date}; originals print English with Chinese meanings, and Chinese characters with pinyin.',
+      'print.originalPreviewTitle': 'Original text print preview',
+      'print.originalEyebrow': 'DAILY DICTATION · ORIGINAL TEXT',
+      'print.originalHeading': 'Daily Dictation Originals',
+      'print.originalMark': 'O',
+      'print.originalTip': 'Read together: pair each English word or sentence with its Chinese meaning, and each Chinese word with its pinyin. Once it is familiar, use the dictation sheet.',
+      'print.originalKickerToday': 'TODAY’S ORIGINALS',
+      'print.originalKickerPlan': 'ORIGINALS FOR THE DAY',
+      'print.originalDocTitle': 'Dictation originals · {date}',
+      'print.originalHint': 'Originals print English with Chinese meanings, and Chinese characters with pinyin. “Save & print” opens a print preview in your default browser; valid edits are still auto-saved on this device.',
+      'print.originalAction': 'Save & print originals',
+      'print.originalPinyinLabel': 'Pinyin',
+      'print.originalMeaningLabel': 'Meaning',
       'source.manual': 'Typed',
       'source.ocr': 'From photo',
       'source.reviewWrong': 'Wrong on review',
@@ -6050,7 +6134,8 @@ window.__ModuleLoader__.load({
       const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
       return String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => entities[ch])
     }
-    function buildPrintDocument(t, state, dateStr, promptOverrides) {
+    function buildPrintDocument(t, state, dateStr, promptOverrides, mode) {
+      const isOriginal = mode === 'original'
       const tasks = printTasksForDate(state, dateStr)
       const counts = { en: 0, zh: 0 }
       for (const task of tasks) counts[task.subject] += 1
@@ -6060,8 +6145,10 @@ window.__ModuleLoader__.load({
       const lang = isEnglish ? 'en' : 'zh-CN'
       const dateText = fullDateLabel(dateStr, t)
       const isToday = dateStr === state.today
-      const kicker = isToday ? t('print.kickerToday') : t('print.kickerPlan')
-      const docTitle = t('print.docTitle', { date: dateText })
+      const kicker = isToday
+        ? t(isOriginal ? 'print.originalKickerToday' : 'print.kickerToday')
+        : t(isOriginal ? 'print.originalKickerPlan' : 'print.kickerPlan')
+      const docTitle = t(isOriginal ? 'print.originalDocTitle' : 'print.docTitle', { date: dateText })
       const itemsMarkup = tasks.map((task, index) => {
         const isEn = task.subject === 'en'
         const tag = isEn ? t('print.enTag') : t('print.zhTag')
@@ -6072,8 +6159,21 @@ window.__ModuleLoader__.load({
         const prompt = raw
           ? `<span class="sheet-prompt ${isEn ? 'is-meaning' : 'is-pinyin'}">${escapeHtmlText(raw)}</span>`
           : `<span class="sheet-prompt sheet-missing">${escapeHtmlText(t('print.promptMissingMark'))}</span>`
-        return `<div class="sheet-item"><span class="sheet-num">${String(index + 1).padStart(2, '0')}</span><div class="sheet-answer"><div class="sheet-answer-head"><span class="sheet-tag ${isEn ? 'is-en' : 'is-zh'}">${escapeHtmlText(tag)}</span>${prompt}</div><span class="sheet-line" aria-hidden="true"></span></div></div>`
+        const num = String(index + 1).padStart(2, '0')
+        const tagMarkup = `<span class="sheet-tag ${isEn ? 'is-en' : 'is-zh'}">${escapeHtmlText(tag)}</span>`
+        if (isOriginal) {
+          // Originals always pair both forms: English with its Chinese
+          // meaning, and Chinese characters with their pinyin.
+          const subLabel = isEn ? t('print.originalMeaningLabel') : t('print.originalPinyinLabel')
+          return `<div class="sheet-item"><span class="sheet-num">${num}</span><div class="sheet-answer"><div class="sheet-answer-head">${tagMarkup}<span class="sheet-prompt is-original${isEn ? '' : ' is-hanzi'}">${escapeHtmlText(task.text)}</span></div><div class="sheet-original-sub"><span class="sheet-original-label">${escapeHtmlText(subLabel)}</span>${prompt}</div></div></div>`
+        }
+        return `<div class="sheet-item"><span class="sheet-num">${num}</span><div class="sheet-answer"><div class="sheet-answer-head">${tagMarkup}${prompt}</div><span class="sheet-line" aria-hidden="true"></span></div></div>`
       }).join('')
+      const sheetClass = isOriginal ? 'sheet sheet-original' : 'sheet'
+      const mark = isOriginal ? t('print.originalMark') : t('print.mark')
+      const eyebrow = isOriginal ? t('print.originalEyebrow') : t('print.eyebrow')
+      const heading = isOriginal ? t('print.originalHeading') : t('print.heading')
+      const tip = isOriginal ? t('print.originalTip') : t('print.tip')
       return `<!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -6082,42 +6182,58 @@ window.__ModuleLoader__.load({
 <meta name="color-scheme" content="light">
 <title>${escapeHtmlText(docTitle)}</title>
 <style>
-@page { size: A4 portrait; margin: 13mm 12mm 12mm; }
+@page { size: A4 portrait; margin: 8mm 9mm; }
 * { box-sizing: border-box; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "仿宋", "STFangsong", "FangSong_GB2312", serif; font-size: 10.5pt; font-weight: 400; line-height: 1.45; }
+body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "仿宋", "STFangsong", "FangSong_GB2312", serif; font-size: 14pt; font-weight: 400; line-height: 1.45; }
 .sheet { width: 100%; max-width: 190mm; margin: 0 auto; padding: 3mm 0 0; }
-.sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8mm; padding-bottom: 4.2mm; border-bottom: .55mm solid #b14831; }
-.sheet-brand { display: flex; align-items: center; gap: 3.6mm; min-width: 0; }
-.sheet-mark { display: flex; align-items: center; justify-content: center; flex: none; width: 15mm; height: 15mm; border-radius: 4mm; background: linear-gradient(145deg, #345b63, #1d3d45); color: #fffaf1; font-family: "FangSong", "仿宋", "STFangsong", "FangSong_GB2312", serif; font-size: 22pt; font-weight: 400; }
-.sheet-eyebrow { margin: 0 0 1.2mm; color: #b14831; font-size: 8.2pt; font-weight: 400; letter-spacing: .12em; }
-.sheet-head h1 { margin: 0; font-family: "FangSong", "仿宋", "STFangsong", "FangSong_GB2312", serif; font-size: 23pt; font-weight: 400; letter-spacing: .06em; line-height: 1.15; }
-.sheet-meta { flex: none; text-align: right; padding-top: 1mm; }
-.sheet-date { color: #26353b; font-size: 13pt; font-weight: 400; line-height: 1.35; white-space: nowrap; }
-.sheet-kicker { display: inline-block; margin-top: 1.6mm; padding: .65mm 2.4mm; border-radius: 999px; background: #f7e9e2; color: #a6432d; font-size: 8.3pt; font-weight: 400; letter-spacing: .04em; }
-.sheet-bar { display: flex; align-items: center; justify-content: space-between; gap: 5mm; padding: 4mm 0 2.4mm; flex-wrap: wrap; }
-.sheet-student { display: flex; align-items: baseline; gap: 2.2mm; min-width: 0; }
-.sheet-label { color: #6e7d82; font-size: 9pt; }
-.sheet-student strong { min-width: 26mm; padding: 0 1.2mm .8mm; border-bottom: .35mm solid #8a989d; font-size: 13pt; font-weight: 400; overflow-wrap: anywhere; }
-.sheet-counts { display: flex; flex-wrap: wrap; gap: 2.2mm; color: #39535b; font-size: 9pt; font-weight: 400; }
-.sheet-counts span { padding: .65mm 2.5mm; border: .25mm solid #cbd3d2; border-radius: 999px; background: #f7f9f7; white-space: nowrap; }
-.sheet-tip { margin: 0 0 4mm; padding: 2.5mm 3.2mm; border-left: .8mm solid #2f6483; border-radius: 0 2mm 2mm 0; background: #f3f7f8; color: #3d5660; font-size: 9.6pt; line-height: 1.55; }
-.sheet-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 5.2mm; row-gap: 1.6mm; align-items: stretch; }
-.sheet-item { display: flex; align-items: flex-start; gap: 1.5mm; min-width: 0; min-height: 18mm; padding: 1.8mm 0 2mm; border-bottom: .25mm solid #d9dfdc; break-inside: avoid; page-break-inside: avoid; }
-.sheet-num { flex: none; width: 5.3mm; padding-top: .55mm; color: #95a3a6; font-size: 8pt; font-weight: 400; font-variant-numeric: tabular-nums; text-align: right; }
+.sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 5mm; padding-bottom: 2.6mm; border-bottom: .55mm solid #b14831; }
+.sheet-brand { display: flex; align-items: center; gap: 3mm; min-width: 0; }
+.sheet-mark { display: flex; align-items: center; justify-content: center; flex: none; width: 14mm; height: 14mm; border-radius: 3.8mm; background: linear-gradient(145deg, #345b63, #1d3d45); color: #fffaf1; font-family: "FangSong", "仿宋", "STFangsong", "FangSong_GB2312", serif; font-size: 28pt; font-weight: 400; line-height: 1; }
+.sheet-eyebrow { margin: 0 0 .6mm; color: #b14831; font-size: 11pt; font-weight: 400; letter-spacing: .1em; }
+.sheet-head h1 { margin: 0; font-family: "FangSong", "仿宋", "STFangsong", "FangSong_GB2312", serif; font-size: 30pt; font-weight: 400; letter-spacing: .06em; line-height: 1.1; }
+.sheet-meta { flex: none; text-align: right; padding-top: .4mm; }
+.sheet-date { color: #26353b; font-size: 17pt; font-weight: 400; line-height: 1.2; white-space: nowrap; }
+.sheet-kicker { display: inline-block; margin-top: 1mm; padding: .45mm 2.4mm; border-radius: 999px; background: #f7e9e2; color: #a6432d; font-size: 10.5pt; font-weight: 400; letter-spacing: .04em; }
+.sheet-bar { display: flex; align-items: center; justify-content: space-between; gap: 3mm; padding: 2.6mm 0 1.6mm; flex-wrap: wrap; }
+.sheet-student { display: flex; align-items: baseline; gap: 2.6mm; min-width: 0; }
+.sheet-label { color: #6e7d82; font-size: 12pt; }
+.sheet-student strong { min-width: 30mm; padding: 0 1.4mm .4mm; border-bottom: .35mm solid #8a989d; font-size: 17pt; font-weight: 400; overflow-wrap: anywhere; }
+.sheet-counts { display: flex; flex-wrap: wrap; gap: 1.8mm; color: #39535b; font-size: 12pt; font-weight: 400; }
+.sheet-counts span { padding: .4mm 2.2mm; border: .25mm solid #cbd3d2; border-radius: 999px; background: #f7f9f7; white-space: nowrap; }
+.sheet-tip { margin: 0 0 2.6mm; padding: 1.7mm 3mm; border-left: .9mm solid #2f6483; border-radius: 0 2mm 2mm 0; background: #f3f7f8; color: #3d5660; font-size: 13pt; line-height: 1.4; }
+.sheet-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 4.2mm; row-gap: .6mm; align-items: stretch; }
+.sheet-item { display: flex; align-items: flex-start; gap: 1.2mm; min-width: 0; min-height: 17.8mm; padding: 1.15mm 0 1.35mm; border-bottom: .25mm solid #d9dfdc; break-inside: avoid; page-break-inside: avoid; }
+.sheet-num { flex: none; width: 6.1mm; padding-top: .55mm; color: #95a3a6; font-size: 10.5pt; font-weight: 400; font-variant-numeric: tabular-nums; text-align: right; }
 .sheet-answer { flex: 1 1 auto; min-width: 0; }
-.sheet-answer-head { display: flex; align-items: flex-start; gap: 1.3mm; min-width: 0; }
-.sheet-prompt { flex: 1 1 auto; min-width: 0; color: #1f2e34; font-size: 12.2pt; font-weight: 400; line-height: 1.4; letter-spacing: .025em; overflow-wrap: anywhere; }
-.sheet-prompt.is-meaning { font-size: 11.3pt; font-weight: 400; letter-spacing: .01em; }
-.sheet-missing { color: #a6432d; font-size: 9.6pt; font-weight: 400; }
-.sheet-line { display: block; height: 5.3mm; margin-top: 1.6mm; border-bottom: .3mm solid #9aa9aa; }
-.sheet-tag { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 5.7mm; height: 4.4mm; margin-top: .45mm; padding: 0 1.15mm; border-radius: 1.3mm; font-size: 7.3pt; font-weight: 400; line-height: 1; }
+.sheet-answer-head { display: flex; align-items: flex-start; gap: 1.2mm; min-width: 0; }
+.sheet-prompt { flex: 1 1 auto; min-width: 0; color: #1f2e34; font-size: 16pt; font-weight: 400; line-height: 1.32; letter-spacing: .025em; overflow-wrap: anywhere; }
+.sheet-prompt.is-meaning { font-size: 15pt; font-weight: 400; letter-spacing: .01em; }
+.sheet-missing { color: #a6432d; font-size: 12.5pt; font-weight: 400; }
+.sheet-line { display: block; height: 6.5mm; margin-top: .8mm; border-bottom: .3mm solid #9aa9aa; }
+.sheet-tag { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 7.1mm; height: 5.2mm; margin-top: .65mm; padding: 0 1.2mm; border-radius: 1.6mm; font-size: 9.8pt; font-weight: 400; line-height: 1; }
 .sheet-tag.is-en { background: #e9f1f6; color: #285b78; }
 .sheet-tag.is-zh { background: #f7e9e2; color: #a54a34; }
-.sheet-foot { display: flex; justify-content: space-between; gap: 5mm; margin-top: 6mm; padding-top: 2.8mm; border-top: .3mm solid #cfd7d4; color: #77868a; font-size: 8.4pt; break-inside: avoid; }
+.sheet-foot { display: flex; justify-content: space-between; gap: 4mm; margin-top: 3mm; padding-top: 1.5mm; border-top: .3mm solid #cfd7d4; color: #77868a; font-size: 11pt; line-height: 1.3; break-inside: avoid; }
+.sheet-original .sheet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 5mm; row-gap: .4mm; }
+.sheet-original .sheet-item { gap: 1.2mm; min-height: 0; padding: .9mm 0; }
+.sheet-original .sheet-num { width: 6.3mm; padding-top: .95mm; font-size: 11pt; }
+.sheet-original .sheet-answer-head { gap: 1.2mm; }
+.sheet-original .sheet-prompt { font-size: 16pt; line-height: 1.3; }
+.sheet-original .sheet-prompt.is-hanzi { letter-spacing: .08em; }
+.sheet-original .sheet-tag { margin-top: .95mm; }
+.sheet-original-sub { display: flex; align-items: flex-start; gap: 1.2mm; margin-top: .45mm; }
+.sheet-original-label { flex: none; min-width: 17.5mm; padding-top: .15mm; color: #6e7d82; font-size: 12pt; font-weight: 400; line-height: 1.3; white-space: nowrap; }
+.sheet-original-sub .sheet-prompt { flex: 0 1 auto; font-size: 16pt; line-height: 1.3; }
+.sheet-original-sub .sheet-prompt.is-meaning { color: #334e58; font-size: 16pt; letter-spacing: .01em; }
+.sheet-original-sub .sheet-prompt.is-pinyin { color: #39535b; letter-spacing: .035em; }
+.sheet-original-sub .sheet-prompt.sheet-missing { font-size: 12.5pt; letter-spacing: 0; }
+html[lang="en"] .sheet-head { flex-wrap: wrap; gap: .2mm 6mm; }
+html[lang="en"] .sheet-meta { display: flex; align-items: center; gap: 2.2mm; margin-left: auto; padding-top: 0; }
+html[lang="en"] .sheet-kicker { margin-top: 0; white-space: nowrap; }
 @media screen {
-  body { background: #efebe1; padding: 18px 20px; }
-  .sheet { max-width: 190mm; padding: 10mm 9mm 9mm; border-radius: 3mm; background: #fff; box-shadow: 0 8px 22px rgba(47, 54, 48, .14); }
+  body { background: #efebe1; padding: 14px 16px; }
+  .sheet { max-width: 200mm; padding: 6mm 6mm 5mm; border-radius: 3mm; background: #fff; box-shadow: 0 8px 22px rgba(47, 54, 48, .14); }
 }
 @media print {
   body { padding: 0; background: #fff; }
@@ -6127,13 +6243,13 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
 </style>
 </head>
 <body>
-<main class="sheet">
+<main class="${sheetClass}">
   <header class="sheet-head">
     <div class="sheet-brand">
-      <div class="sheet-mark" aria-hidden="true">${escapeHtmlText(t('print.mark'))}</div>
+      <div class="sheet-mark" aria-hidden="true">${escapeHtmlText(mark)}</div>
       <div>
-        <p class="sheet-eyebrow">${escapeHtmlText(t('print.eyebrow'))}</p>
-        <h1>${escapeHtmlText(t('print.heading'))}</h1>
+        <p class="sheet-eyebrow">${escapeHtmlText(eyebrow)}</p>
+        <h1>${escapeHtmlText(heading)}</h1>
       </div>
     </div>
     <div class="sheet-meta">
@@ -6149,7 +6265,7 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
       <span>${escapeHtmlText(t('print.zhCount', { n: counts.zh }))}</span>
     </div>
   </div>
-  <p class="sheet-tip">${escapeHtmlText(t('print.tip'))}</p>
+  <p class="sheet-tip">${escapeHtmlText(tip)}</p>
   <div class="sheet-grid">${itemsMarkup}</div>
   <footer class="sheet-foot"><span>${escapeHtmlText(t('print.footer'))}</span><span>${escapeHtmlText(childName)} · ${escapeHtmlText(dateText)}</span></footer>
 </main>
@@ -6628,7 +6744,7 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
 
     function DayPanel(props) {
       const {
-        selectedDate, today, state, t, busyTask, busyDelete, onReview, onBackfill, onDelete, onAdd, onSelect, onViewPhoto, onPrint,
+        selectedDate, today, state, t, busyTask, busyDelete, onReview, onBackfill, onDelete, onAdd, onSelect, onViewPhoto, onPrint, onPrintOriginal,
       } = props
       const isToday = selectedDate === today
       const isYesterday = selectedDate === (state.yesterday || addDaysStr(today, -1))
@@ -6831,7 +6947,11 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
             h('button', {
               type: 'button', className: 'dr-button dr-button-ghost dr-button-sm dr-print-button',
               onClick: onPrint, title: t('day.print'),
-            }, h(Icon, { name: 'printer', size: 15 }), h('span', null, t('day.print')))
+            }, h(Icon, { name: 'printer', size: 15 }), h('span', null, t('day.print'))),
+            h('button', {
+              type: 'button', className: 'dr-button dr-button-ghost dr-button-sm dr-print-button dr-print-original-button',
+              onClick: onPrintOriginal, title: t('day.printOriginal'),
+            }, h(Icon, { name: 'printer', size: 15 }), h('span', null, t('day.printOriginal')))
           ) : null
         ),
         h('div', { className: 'dr-day-body dr-dictation-body' },
@@ -7740,7 +7860,8 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
     // ---------- Printable dictation sheet ----------
 
     function PrintDialog(props) {
-      const { state, selectedDate, t, onClose, onStateUpdated } = props
+      const { state, selectedDate, t, onClose, onStateUpdated, mode } = props
+      const isOriginal = mode === 'original'
       const [edited, setEdited] = useState({})
       const [error, setError] = useState('')
       const [notice, setNotice] = useState('')
@@ -7778,8 +7899,8 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
       const missingEnIds = tasks
         .filter((task) => task.subject === 'en' && !task.item.printMeaning)
         .map((task) => task.item.id)
-      const html = useMemo(() => buildPrintDocument(t, state, selectedDate, new Map(rows.map((row) => [row.key, row.value]))),
-        [t, state, selectedDate, edited])
+      const html = useMemo(() => buildPrintDocument(t, state, selectedDate, new Map(rows.map((row) => [row.key, row.value])), mode),
+        [t, state, selectedDate, edited, mode])
       const canSave = dirtyRows.length > 0 && invalidDirtyRows.length === 0 && !saving && !translating && !openingPreview
       const canPrint = unresolvedRows.length === 0 && !saving && !translating && !openingPreview
 
@@ -7972,13 +8093,13 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
         }
         if (!dirtyRows.length) {
           if (!printAfter) return
-          await handleOpenPreview(buildPrintDocument(t, state, selectedDate), state.activeChildId)
+          await handleOpenPreview(buildPrintDocument(t, state, selectedDate, undefined, mode), state.activeChildId)
           return
         }
         try {
           const data = await persistPromptUpdates(dirtyRows, 'manual')
           if (printAfter && data && data.state) {
-            await handleOpenPreview(buildPrintDocument(t, data.state, selectedDate), data.state.activeChildId)
+            await handleOpenPreview(buildPrintDocument(t, data.state, selectedDate, undefined, mode), data.state.activeChildId)
           }
         } catch (err) { /* persistPromptUpdates has already shown the error */ }
       }
@@ -7991,8 +8112,8 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
           h('div', { className: 'dr-modal-heading' },
             h('span', { className: 'dr-modal-head-icon is-brand' }, h(Icon, { name: 'printer', size: 19 })),
             h('div', null,
-              h('h2', { id: 'dr-print-title' }, t('print.title')),
-              h('p', null, t('print.subtitle', { date: fullDateLabel(selectedDate, t) }))
+              h('h2', { id: 'dr-print-title' }, t(isOriginal ? 'print.originalTitle' : 'print.title')),
+              h('p', null, t(isOriginal ? 'print.originalSubtitle' : 'print.subtitle', { date: fullDateLabel(selectedDate, t) }))
             )
           ),
           h('button', {
@@ -8071,16 +8192,16 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
                 })
               )
             ),
-            h('section', { className: 'dr-print-preview', 'aria-label': t('print.previewTitle') },
+            h('section', { className: 'dr-print-preview', 'aria-label': t(isOriginal ? 'print.originalPreviewTitle' : 'print.previewTitle') },
               h('div', { className: 'dr-print-preview-head' },
-                h(Icon, { name: 'printer', size: 14 }), h('span', null, t('print.previewTitle'))
+                h(Icon, { name: 'printer', size: 14 }), h('span', null, t(isOriginal ? 'print.originalPreviewTitle' : 'print.previewTitle'))
               ),
-              h('iframe', { className: 'dr-print-frame', title: t('print.previewTitle'), srcDoc: html })
+              h('iframe', { className: 'dr-print-frame', title: t(isOriginal ? 'print.originalPreviewTitle' : 'print.previewTitle'), srcDoc: html })
             )
           )
         ),
         h('div', { className: 'dr-modal-foot dr-print-foot' },
-          h('span', { className: 'dr-foot-note' }, h(Icon, { name: 'info', size: 13 }), h('span', null, t('print.hint'))),
+          h('span', { className: 'dr-foot-note' }, h(Icon, { name: 'info', size: 13 }), h('span', null, t(isOriginal ? 'print.originalHint' : 'print.hint'))),
           h('div', { className: 'dr-modal-foot-actions' },
             h('button', { type: 'button', className: 'dr-button dr-button-ghost', onClick: requestClose, disabled: closing || openingPreview || (saving && !autoSaving) }, t('action.close')),
             h('button', {
@@ -8089,7 +8210,7 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
             h('button', {
               type: 'button', className: 'dr-button dr-button-primary dr-print-action', onClick: () => handleSave(true), disabled: !canPrint, 'data-autofocus': 'true',
             }, (saving && !autoSaving) || openingPreview ? h(Spinner, { small: true }) : h(Icon, { name: 'printer', size: 15 }),
-              h('span', null, openingPreview ? t('print.previewOpening') : t('print.action')))
+              h('span', null, openingPreview ? t('print.previewOpening') : t(isOriginal ? 'print.originalAction' : 'print.action')))
           )
         )
       )
@@ -8400,7 +8521,12 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
       const [showChildren, setShowChildren] = useState(false)
       const [switching, setSwitching] = useState(false)
       const [photo, setPhoto] = useState(null)
-      const [printDate, setPrintDate] = useState('')
+      // The dictation sheet and the answer key deliberately have separate
+      // requests and separate dialogs. Each dialog hard-codes its own paper
+      // type, so opening one can never depend on a shared mode value or leave
+      // the other paper's date/state behind.
+      const [sheetPrintDate, setSheetPrintDate] = useState(null)
+      const [originalPrintDate, setOriginalPrintDate] = useState(null)
       const [busyTask, setBusyTask] = useState(null)
       const [busyDelete, setBusyDelete] = useState(null)
       const [toast, setToast] = useState(null)
@@ -8420,7 +8546,7 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
       viewMonthRef.current = viewMonth
       busyTaskRef.current = busyTask
       busyDeleteRef.current = busyDelete
-      modalOpenRef.current = !!(showEntry || showSettings || showChildren || photo || printDate)
+      modalOpenRef.current = !!(showEntry || showSettings || showChildren || photo || sheetPrintDate || originalPrintDate)
 
       function applyFreshState(next) {
         const prev = stateRef.current
@@ -8555,7 +8681,8 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
           setShowEntry(false)
           setShowSettings(false)
           setPhoto(null)
-          setPrintDate('')
+          setSheetPrintDate(null)
+          setOriginalPrintDate(null)
         }
         if (message) showToast('success', message)
       }
@@ -8674,7 +8801,8 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
               h('div', { className: 'dr-state-card' },
                 h('span', { className: 'dr-state-mark' }, h(NotebookMark, { size: 64 })),
                 h(Spinner),
-                h('p', { className: 'dr-state-text' }, t('loading.state'))
+                h('p', { className: 'dr-state-text' }, t('loading.state')),
+                h('p', { className: 'dr-state-version' }, t('app.version', { version: PLUGIN_VERSION }))
               )
             )
           )
@@ -8690,6 +8818,7 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
                 h('span', { className: 'dr-state-error-icon' }, h(Icon, { name: 'alert', size: 28 })),
                 h('h2', null, t('error.loadTitle')),
                 h('p', { className: 'dr-state-text' }, loadError || t('common.unknownError')),
+                h('p', { className: 'dr-state-version' }, t('app.version', { version: PLUGIN_VERSION })),
                 h('button', { type: 'button', className: 'dr-button dr-button-primary', onClick: () => loadState(false) },
                   h(Icon, { name: 'rotate', size: 16 }), h('span', null, t('action.retry')))
               )
@@ -8710,7 +8839,14 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
                 h('span', { className: 'dr-brand-mark-wrap' }, h(NotebookMark, { size: 56 })),
                 h('div', { className: 'dr-brand-copy' },
                   h('p', { className: 'dr-eyebrow' }, t('app.eyebrow')),
-                  h('h1', null, t('app.title')),
+                  h('div', { className: 'dr-title-line' },
+                    h('h1', null, t('app.title')),
+                    h('span', {
+                      className: 'dr-version-badge',
+                      'aria-label': t('app.version', { version: PLUGIN_VERSION }),
+                      title: t('app.versionHint', { version: PLUGIN_VERSION }),
+                    }, `v${PLUGIN_VERSION}`)
+                  ),
                   h('p', { className: 'dr-sub' }, t('app.subtitle'))
                 )
               ),
@@ -8755,7 +8891,8 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
                 h(DayPanel, {
                   selectedDate, today: state.today, state, t, busyTask, busyDelete, onReview: handleReview, onBackfill: handleBackfill, onDelete: handleDeleteEntry,
                   onAdd: () => setShowEntry(true), onSelect: selectDate, onViewPhoto: setPhoto,
-                  onPrint: () => setPrintDate(selectedDate),
+                  onPrint: () => { setOriginalPrintDate(null); setSheetPrintDate(selectedDate) },
+                  onPrintOriginal: () => { setSheetPrintDate(null); setOriginalPrintDate(selectedDate) },
                 })
               ),
               h('div', { className: 'dr-col-side' },
@@ -8763,7 +8900,12 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
               )
             ),
             h('p', { className: 'dr-footnote' },
-              h(Icon, { name: 'lock', size: 12 }), h('span', null, t('footer.local')))
+              h(Icon, { name: 'lock', size: 12 }), h('span', null, t('footer.local')),
+              h('span', {
+                className: 'dr-version-foot',
+                'aria-label': t('app.version', { version: PLUGIN_VERSION }),
+                title: t('app.versionHint', { version: PLUGIN_VERSION }),
+              }, `v${PLUGIN_VERSION}`))
           )
         ),
         showEntry ? h(EntryDialog, {
@@ -8779,8 +8921,16 @@ body { margin: 0; background: #fff; color: #26353b; font-family: "FangSong", "�
           onUpdated: handleWorkspaceUpdated,
         }) : null,
         photo ? h(PhotoModal, { upload: photo, t, onClose: () => setPhoto(null) }) : null,
-        printDate ? h(PrintDialog, {
-          state, selectedDate: printDate, t, onClose: () => setPrintDate(''),
+        sheetPrintDate ? h(PrintDialog, {
+          key: `sheet:${sheetPrintDate}`,
+          state, selectedDate: sheetPrintDate, t, mode: 'sheet', onClose: () => setSheetPrintDate(null),
+          onStateUpdated: (next) => {
+            if (next && stateRef.current && next.activeChildId === stateRef.current.activeChildId) applyFreshState(next)
+          },
+        }) : null,
+        originalPrintDate ? h(PrintDialog, {
+          key: `original:${originalPrintDate}`,
+          state, selectedDate: originalPrintDate, t, mode: 'original', onClose: () => setOriginalPrintDate(null),
           onStateUpdated: (next) => {
             if (next && stateRef.current && next.activeChildId === stateRef.current.activeChildId) applyFreshState(next)
           },

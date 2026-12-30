@@ -15,8 +15,9 @@ Parents can type or photograph the words a child missed in dictation. Xiaotao ke
 - **A review rhythm that adapts** — intervals grow 2 → 4 → 7 → 15 days. A wrong answer restarts from the next day; Sunday is a rest day. Items are marked as *mastered* after the long-term consolidation checks pass, and restart if missed again.
 - **Useful vocabulary list** — filter by *recent mistakes*, *high-frequency mistakes*, *still consolidating* and *mastered*; search and sort entries; expand an item to see every result and its source.
 - **Several children, one calm app** — each child has a separate word book, calendar, settings and photos. A reset-able **test child** provides a safe sandbox for trying updates without touching real data.
-- **Photos and printable sheets** — import a photo of a dictation notebook and let Windows local OCR read it, then check and edit every item before saving. Print an A4 dictation sheet with prompts only: pinyin for Chinese, Chinese meaning for English, plus writing lines.
+- **Photos and printable sheets** — import a photo of a dictation notebook and let Windows local OCR read it, then check and edit every item before saving. Print an A4 dictation sheet with prompts only (pinyin for Chinese, Chinese meaning for English, plus writing lines), or an original-text page that pairs English with Chinese meaning and Chinese characters with pinyin.
 - **Local by default** — the word book, history, photos, settings and backups stay on your computer. Nothing syncs to the cloud automatically.
+- **Version at a glance** — the plugin version (for example, `v1.8.0`) appears beside the page title and in the footer, and even while loading or if loading fails. When something looks wrong or outdated, note this version first.
 
 ## Install
 
@@ -41,7 +42,7 @@ The repository follows the DSH bundle format: `dsh.bundle.patch`, `dsh.client`, 
 1. Choose a child under **正在为谁记录** (*recording for whom*). If you want to try a feature before using it with a child's real word book, switch to **测试孩子** (*test child*), which can be reset at any time.
 2. Click **＋ 录入错词** (*add a mistake*). Choose English or Chinese, then type the items or upload a photo.
 3. Starting tomorrow, open any calendar day with a *听* (listen) badge and press **答对** (correct) or **又错了** (wrong again) for each item in the day's dictation list.
-4. To prepare a paper test, click **打印听写单** (*print dictation sheet*), check the prompts, then save and confirm in the browser's real print dialog.
+4. To prepare a paper test, click **打印听写单** (*print dictation sheet*), check the prompts, then save and confirm in the browser's real print dialog. To read together first or keep an answer key, click **打印原文** (*print originals*) beside it, check the meanings and pinyin, then print.
 
 ## Good to know
 
@@ -63,7 +64,13 @@ The repository follows the DSH bundle format: `dsh.bundle.patch`, `dsh.client`, 
 
 ### Printing
 
-The print sheet intentionally hides the original words. Chinese questions show only pinyin (editable, with one-click restore to the generated reading); English questions show only a concise Chinese meaning. When the print sheet opens, any missing English meanings are generated through the DSH default model; only those English items are sent to that model, and existing meanings are reused. Prompts are automatically saved locally after a short pause and validated before printing.
+Two printouts are available for each day with dictation tasks. The dictation sheet intentionally hides the original words: Chinese questions show only pinyin (editable, with one-click restore to the generated reading) in a three-column layout with writing lines, and English questions show only a concise Chinese meaning. **Print originals** produces a two-column answer-and-reading page with no writing lines: every English item is printed together with its proofread Chinese meaning, and every Chinese item with its proofread tone-marked pinyin. Missing prompts are flagged and block printing.
+
+Both printouts use FangSong without bolding. All font sizes are enlarged by two Chinese type-scale steps from the previous version (roughly 30% larger overall), including titles, prompts, labels and footers.
+
+The A4 layout is compact: page margins, the title bar, item gaps and line spacing are tightened while keeping the enlarged type and the full height of every writing line. With the 14 mixed items from the preview, both the dictation sheet and the originals page now fit on one sheet; the end of the English originals page no longer spills onto a second page.
+
+The two printouts share one proofreading dialog. When it opens, any missing English meanings are generated through the DSH default model; only those English items are sent to that model, and existing meanings are reused. Prompts are automatically saved locally after a short pause and validated before printing.
 
 For full details about automatic prompt saving, print-preview files and every review rule, see the [Chinese README](README.md).
 

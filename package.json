@@ -1,6 +1,6 @@
 {
   "name": "dsh-xiaotao-dictation",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "private": false,
   "type": "module",
   "description": "小桃听写：给小学生用的本地艾宾浩斯听写错词本，支持多孩子、照片识别、日历复习安排与打印听写单。",
